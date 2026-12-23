@@ -1,1368 +1,1015 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boutique Studio — Live Cloud Order & Margin Portal</title>
-    <style>
-        :root {
-            --bg: #f8f7f5;
-            --surface: #ffffff;
-            --text-main: #1f2421;
-            --text-muted: #646e68;
-            --primary: #2d4a3e;
-            --primary-hover: #21372e;
-            --accent: #b8860b;
-            --border: #e2e0da;
-            --success: #1b7a43;
-            --success-bg: #e8f5ed;
-            --warning: #b45309;
-            --warning-bg: #fef3c7;
-            --danger: #b91c1c;
-            --danger-bg: #fee2e2;
-            --radius: 10px;
-            --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            line-height: 1.5;
-            padding-bottom: 60px;
-        }
-
-        /* Lock Screen Overlay */
-        .auth-overlay {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(135deg, #1e332a 0%, #2d4a3e 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 2000;
-        }
-
-        .auth-card {
-            background: var(--surface);
-            width: 100%;
-            max-width: 430px;
-            border-radius: 14px;
-            padding: 32px 28px;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
-        }
-
-        .auth-badge {
-            display: inline-block;
-            background: #e8f5ed;
-            color: var(--success);
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            padding: 4px 10px;
-            border-radius: 20px;
-            margin-bottom: 12px;
-        }
-
-        .auth-card h1 {
-            font-size: 1.45rem;
-            color: var(--text-main);
-            margin-bottom: 6px;
-        }
-
-        .auth-card p {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-        }
-
-        .auth-error {
-            background: var(--danger-bg);
-            color: var(--danger);
-            font-size: 0.84rem;
-            padding: 10px 12px;
-            border-radius: 7px;
-            margin-bottom: 14px;
-            display: none;
-            font-weight: 500;
-        }
-
-        .auth-hint {
-            margin-top: 18px;
-            padding-top: 14px;
-            border-top: 1px dashed var(--border);
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            line-height: 1.45;
-        }
-
-        header {
-            background-color: var(--primary);
-            color: #ffffff;
-            padding: 18px 24px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .header-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .brand-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .brand h1 {
-            font-size: 1.35rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-        }
-
-        .role-pill {
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            font-size: 0.76rem;
-            font-weight: 600;
-            padding: 3px 10px;
-            border-radius: 20px;
-        }
-
-        .sync-pill {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 3px 10px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.14);
-            color: #e2e8f0;
-        }
-
-        .sync-pill.live {
-            background: #166534;
-            color: #dcfce7;
-            border: 1px solid #4ade80;
-        }
-
-        .sync-pill.offline {
-            background: #92400e;
-            color: #fef3c7;
-            border: 1px solid #fbbf24;
-        }
-
-        .brand p {
-            font-size: 0.83rem;
-            color: #cbd5d0;
-            margin-top: 3px;
-        }
-
-        .header-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .btn {
-            padding: 8px 14px;
-            border-radius: 7px;
-            border: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.15s ease;
-        }
-
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .btn-primary {
-            background-color: var(--accent);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background-color: #9e7208;
-        }
-
-        .btn-secondary {
-            background-color: rgba(255, 255, 255, 0.14);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .btn-secondary:hover {
-            background-color: rgba(255, 255, 255, 0.22);
-        }
-
-        .btn-lock {
-            background-color: rgba(185, 28, 28, 0.35);
-            color: #fff;
-            border: 1px solid rgba(255, 200, 200, 0.35);
-        }
-
-        .btn-lock:hover {
-            background-color: rgba(185, 28, 28, 0.55);
-        }
-
-        .btn-outline {
-            background-color: #fff;
-            color: var(--text-main);
-            border: 1px solid var(--border);
-        }
-
-        .btn-outline:hover {
-            background-color: #f1f0ec;
-        }
-
-        .btn-sm {
-            padding: 5px 10px;
-            font-size: 0.8rem;
-        }
-
-        .btn-danger {
-            background-color: var(--danger-bg);
-            color: var(--danger);
-        }
-
-        .btn-danger:hover {
-            background-color: #fecaca;
-        }
-
-        .container {
-            max-width: 1280px;
-            margin: 24px auto;
-            padding: 0 20px;
-        }
-
-        /* KPI Cards */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .kpi-card {
-            background: var(--surface);
-            padding: 18px 20px;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-        }
-
-        .kpi-label {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .kpi-value {
-            font-size: 1.55rem;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .kpi-sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        /* Toolbar */
-        .toolbar {
-            background: var(--surface);
-            padding: 14px 18px;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .filter-pill {
-            padding: 6px 14px;
-            border-radius: 20px;
-            border: 1px solid var(--border);
-            background: #fff;
-            font-size: 0.84rem;
-            cursor: pointer;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .filter-pill.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-
-        .search-box input {
-            padding: 8px 14px;
-            border-radius: 7px;
-            border: 1px solid var(--border);
-            font-size: 0.88rem;
-            width: 260px;
-            max-width: 100%;
-        }
-
-        /* Table */
-        .table-card {
-            background: var(--surface);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.88rem;
-        }
-
-        th {
-            background-color: #f3f2ee;
-            padding: 13px 14px;
-            font-weight: 600;
-            color: var(--text-muted);
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 14px;
-            border-bottom: 1px solid var(--border);
-            vertical-align: top;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr:hover td {
-            background-color: #faf9f7;
-        }
-
-        .client-name {
-            font-weight: 600;
-            color: var(--text-main);
-            font-size: 0.94rem;
-        }
-
-        .outfit-desc {
-            color: var(--text-muted);
-            font-size: 0.82rem;
-            margin-top: 2px;
-        }
-
-        .cost-breakdown-mini {
-            font-size: 0.77rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-            line-height: 1.35;
-        }
-
-        .audit-tag {
-            display: inline-block;
-            margin-top: 5px;
-            font-size: 0.72rem;
-            background: #f1f0ec;
-            color: #555e59;
-            padding: 2px 7px;
-            border-radius: 5px;
-        }
-
-        .num {
-            font-variant-numeric: tabular-nums;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 0.76rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .badge-paid {
-            background: var(--success-bg);
-            color: var(--success);
-        }
-
-        .badge-partial {
-            background: var(--warning-bg);
-            color: var(--warning);
-        }
-
-        .badge-unpaid {
-            background: var(--danger-bg);
-            color: var(--danger);
-        }
-
-        .margin-pos {
-            color: var(--success);
-            font-weight: 600;
-        }
-
-        .margin-neg {
-            color: var(--danger);
-            font-weight: 600;
-        }
-
-        .row-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        /* Modal */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 20, 18, 0.55);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 1000;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-        }
-
-        .modal {
-            background: var(--surface);
-            border-radius: 12px;
-            width: 100%;
-            max-width: 680px;
-            max-height: 92vh;
-            overflow-y: auto;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
-        }
-
-        .modal-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-header h2 {
-            font-size: 1.15rem;
-            font-weight: 600;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.4rem;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        .modal-body {
-            padding: 20px 22px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
-
-        label {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        input, select, textarea {
-            padding: 9px 11px;
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            font-size: 0.9rem;
-            background: #fff;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .section-divider {
-            grid-column: 1 / -1;
-            margin-top: 8px;
-            padding-top: 12px;
-            border-top: 1px dashed var(--border);
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: var(--primary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .live-summary-box {
-            grid-column: 1 / -1;
-            background: #f4f6f5;
-            padding: 14px 16px;
-            border-radius: 8px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-top: 6px;
-            border: 1px solid var(--border);
-        }
-
-        .live-stat span {
-            display: block;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .live-stat strong {
-            font-size: 0.98rem;
-            color: var(--text-main);
-        }
-
-        .modal-footer {
-            padding: 16px 22px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 48px 20px;
-            color: var(--text-muted);
-        }
-
-        .admin-only {
-            display: none;
-        }
-
-        body.role-admin1 .admin-only {
-            display: inline-flex;
-        }
-
-        body.role-admin1 .admin-only-block {
-            display: block;
-        }
-
-        .admin-only-block {
-            display: none;
-        }
-
-        .restricted-cell {
-            color: var(--text-muted);
-            font-size: 0.82rem;
-            font-style: italic;
-        }
-
-        @media (max-width: 720px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-            .live-summary-box {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nalmeya Uduge — Boutique Order & Finance Portal</title>
+<style>
+  :root {
+    --primary: #1e3a2f;
+    --primary-light: #2d5444;
+    --gold: #c59b27;
+    --gold-light: #fdf8eb;
+    --bg: #f6f7f5;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --warning: #d97706;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  .hidden { display: none !important; }
+
+  /* Login Screen */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #162c24 0%, #27493b 100%); padding: 20px;
+  }
+  .login-box {
+    background: #fff; padding: 36px 30px; border-radius: 16px; width: 100%; max-width: 400px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25); text-align: center;
+  }
+  .brand-title { font-size: 26px; font-weight: 700; color: var(--primary); margin: 0; letter-spacing: 0.5px; }
+  .brand-sub { font-size: 13px; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin: 4px 0 22px; }
+  .form-group { text-align: left; margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+  .btn {
+    padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-gold { background: var(--gold); color: #fff; width: 100%; padding: 12px; font-size: 15px; }
+  .btn-gold:hover { background: #b0881f; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f3f4f6; }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  /* Header */
+  header {
+    background: var(--primary); color: #fff; padding: 14px 24px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .header-brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+  .header-brand span { font-size: 12px; color: #d1fae5; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sync-badge {
+    font-size: 12px; background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 20px;
+  }
+
+  /* Main Container & Tabs */
+  .container { max-width: 1260px; margin: 20px auto; padding: 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 8px; border: none; background: transparent;
+    font-weight: 600; color: var(--muted); cursor: pointer; font-size: 14px;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .kpi-val { font-size: 22px; font-weight: 700; margin-top: 6px; color: var(--primary); }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 16px;
+    background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .toolbar-left { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .toolbar-left input { max-width: 240px; }
+  .toolbar-left select { max-width: 180px; }
+
+  /* Table / Cards */
+  .table-wrap { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f9fafb; font-weight: 600; color: #374151; white-space: nowrap; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  }
+  .st-notstarted { background: #f3f4f6; color: #374151; }
+  .st-inprogress { background: #dbeafe; color: #1d4ed8; }
+  .st-trial { background: #fef3c7; color: #b45309; }
+  .st-ready { background: #e0e7ff; color: #4338ca; }
+  .st-delivered { background: #dcfce7; color: #15803d; }
+
+  .thumb-img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+
+  /* Calendar View */
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-day-name { text-align: center; font-weight: 700; font-size: 12px; color: var(--muted); padding: 6px 0; }
+  .cal-cell {
+    background: #fff; border: 1px solid var(--border); border-radius: 8px; min-height: 92px; padding: 6px;
+    font-size: 12px;
+  }
+  .cal-cell.today { border: 2px solid var(--gold); background: var(--gold-light); }
+  .cal-date-num { font-weight: 700; margin-bottom: 4px; color: #374151; }
+  .cal-event {
+    background: var(--primary); color: #fff; padding: 3px 6px; border-radius: 4px; font-size: 11px;
+    margin-bottom: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-event.overdue { background: var(--danger); }
+  .cal-event.done { background: var(--success); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex;
+    align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+  }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 680px; max-height: 90vh;
+    overflow-y: auto; padding: 24px; box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .modal-header h3 { margin: 0; color: var(--primary); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Printable Receipt */
+  #receiptPrintArea { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+    #receiptPrintArea {
+      display: block !important; position: fixed; left: 0; top: 0; width: 100%;
+      padding: 24px; background: #fff; color: #000;
+    }
+  }
+</style>
 </head>
 <body>
 
-<!-- Login Lock Screen -->
-<div class="auth-overlay" id="authOverlay">
-    <div class="auth-card">
-        <span class="auth-badge">● Cloud Sync Pre-Connected</span>
-        <h1>Boutique Ledger Login</h1>
-        <p>Sign in as Admin 1 or Admin 2. All changes automatically sync to your shared Google Sheet.</p>
-
-        <div class="auth-error" id="authError">Incorrect password. Please try again.</div>
-
-        <form onsubmit="handleLogin(event)">
-            <div class="form-group" style="margin-bottom: 14px;">
-                <label for="loginRole">Select Account</label>
-                <select id="loginRole">
-                    <option value="admin1">Admin 1 (Owner — Full Financial & Margin Access)</option>
-                    <option value="admin2">Admin 2 (Manager — Order & Payment Operations)</option>
-                </select>
-            </div>
-            <div class="form-group" style="margin-bottom: 18px;">
-                <label for="loginPassword">Password / PIN</label>
-                <input type="password" id="loginPassword" required placeholder="Enter password">
-            </div>
-            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 11px; font-size: 0.95rem;">
-                Unlock Portal
-            </button>
-        </form>
-
-        <div class="auth-hint">
-            <strong>Default Passwords:</strong><br>
-            • <strong>Admin 1 (Owner):</strong> <code>admin123</code><br>
-            • <strong>Admin 2 (Manager):</strong> <code>staff123</code>
-        </div>
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1 class="brand-title">Nalmeya Uduge</h1>
+    <div class="brand-sub">Bespoke Boutique Portal</div>
+    <div class="form-group">
+      <label>Select User Role</label>
+      <select id="loginRole">
+        <option value="kavana">Kavana (Owner — Full Access)</option>
+        <option value="accountant">Accountant (Staff — Operations & Billing)</option>
+      </select>
     </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter password" onkeydown="if(event.key==='Enter') handleLogin()">
+    </div>
+    <button class="btn btn-gold" onclick="handleLogin()">Sign In to Portal</button>
+    <p id="loginStatus" style="font-size:12px; color:var(--muted); margin-top:12px;">Connecting to cloud ledger...</p>
+  </div>
 </div>
 
-<!-- Main App -->
-<div id="appShell" style="display: none;">
-    <header>
-        <div class="header-inner">
-            <div class="brand">
-                <div class="brand-row">
-                    <h1>Boutique Order & Margin Portal</h1>
-                    <span class="role-pill" id="activeRoleBadge">Admin 1</span>
-                    <span class="sync-pill live" id="syncStatusPill">● Cloud Connected</span>
-                </div>
-                <p id="lastSyncText">Connected to your shared Google Sheet • Auto-syncs every 15s</p>
-            </div>
-            <div class="header-actions">
-                <button class="btn btn-secondary" onclick="syncFromCloud(true)" id="refreshBtn">↻ Sync Now</button>
-                <button class="btn btn-secondary admin-only" onclick="openSecurityModal()">Passwords</button>
-                <button class="btn btn-secondary admin-only" onclick="exportCSV()">Export CSV</button>
-                <button class="btn btn-primary" onclick="openOrderModal()">+ New Order</button>
-                <button class="btn btn-lock" onclick="logout()">Lock</button>
-            </div>
-        </div>
-    </header>
-
-    <div class="container">
-        <!-- KPI Summary -->
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-label">Total Billed Value</div>
-                <div class="kpi-value" id="kpiBilled">₹0</div>
-                <div class="kpi-sub" id="kpiOrderCount">0 active orders</div>
-            </div>
-            <div class="kpi-card admin-only-block">
-                <div class="kpi-label">Total Cost Incurred</div>
-                <div class="kpi-value" id="kpiCost">₹0</div>
-                <div class="kpi-sub">Fabric, karigari, stitching & trims</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Money Recovered</div>
-                <div class="kpi-value" style="color: var(--success);" id="kpiReceived">₹0</div>
-                <div class="kpi-sub" id="kpiRecoveryRate">0% of billed collected</div>
-            </div>
-            <div class="kpi-card">
-                <div class="kpi-label">Total Outstanding</div>
-                <div class="kpi-value" style="color: var(--danger);" id="kpiOutstanding">₹0</div>
-                <div class="kpi-sub" id="kpiPendingOrders">0 orders with balance due</div>
-            </div>
-            <div class="kpi-card admin-only-block">
-                <div class="kpi-label">Net Profit & Margin</div>
-                <div class="kpi-value" id="kpiProfit">₹0</div>
-                <div class="kpi-sub" id="kpiMarginPct">0.0% overall margin</div>
-            </div>
-        </div>
-
-        <!-- Filters & Search -->
-        <div class="toolbar">
-            <div class="filters">
-                <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">All Orders</button>
-                <button class="filter-pill" data-filter="due" onclick="setFilter('due', this)">Payment Pending</button>
-                <button class="filter-pill" data-filter="paid" onclick="setFilter('paid', this)">Fully Paid</button>
-                <button class="filter-pill" data-filter="in_progress" onclick="setFilter('in_progress', this)">In Production</button>
-            </div>
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="Search client, phone, or outfit..." oninput="renderTable()">
-            </div>
-        </div>
-
-        <!-- Orders Table -->
-        <div class="table-card">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Order & Client</th>
-                        <th>Status</th>
-                        <th>Making Cost</th>
-                        <th>Client Quote</th>
-                        <th>Received</th>
-                        <th>Outstanding</th>
-                        <th>Net Profit / Margin</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="ordersTableBody"></tbody>
-            </table>
-        </div>
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+  <header>
+    <div class="header-brand">
+      <h1>Nalmeya Uduge</h1>
+      <span id="userRoleLabel">Logged in as: Kavana</span>
     </div>
+    <div class="header-actions">
+      <span class="sync-badge" id="syncStatus">Synced</span>
+      <button class="btn btn-outline btn-sm" onclick="fetchCloudData(true)">↻ Sync Now</button>
+      <button class="btn btn-outline btn-sm owner-only" onclick="openPasswordModal()">🔑 Passwords</button>
+      <button class="btn btn-outline btn-sm owner-only" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabOrdersBtn" onclick="switchTab('orders')">📋 Orders & Ledger</button>
+      <button class="tab-btn" id="tabCalBtn" onclick="switchTab('calendar')">📅 Delivery Calendar</button>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div id="ordersView">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Orders</div>
+          <div class="kpi-val" id="kpiOrders">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Billed (Incl. GST)</div>
+          <div class="kpi-val" id="kpiQuoted">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Amount Received</div>
+          <div class="kpi-val" style="color:var(--success)" id="kpiReceived">₹0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Outstanding Due</div>
+          <div class="kpi-val" style="color:var(--danger)" id="kpiDue">₹0</div>
+        </div>
+        <div class="kpi-card owner-only">
+          <div class="kpi-label">Total Making Cost</div>
+          <div class="kpi-val" id="kpiCost">₹0</div>
+        </div>
+        <div class="kpi-card owner-only">
+          <div class="kpi-label">Net Profit & Margin</div>
+          <div class="kpi-val" style="color:var(--success)" id="kpiProfit">₹0 (0%)</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="searchInput" placeholder="Search client, phone, outfit..." oninput="renderOrders()">
+          <select id="statusFilter" onchange="renderOrders()">
+            <option value="ALL">All Statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Trial / Fitting">Trial / Fitting</option>
+            <option value="Ready for Delivery">Ready for Delivery</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+          <select id="paymentFilter" onchange="renderOrders()">
+            <option value="ALL">All Payments</option>
+            <option value="DUE">Pending Balance</option>
+            <option value="PAID">Fully Paid</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openOrderModal()">+ New Client Order</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Client & Outfit</th>
+              <th>Delivery & Status</th>
+              <th class="owner-only">Making Cost</th>
+              <th>Client Quote</th>
+              <th>Paid & Due</th>
+              <th class="owner-only">Profit / Margin</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="calendarView" class="hidden">
+      <div style="background:#fff; padding:18px; border-radius:12px; border:1px solid var(--border);">
+        <div class="cal-header">
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">◀ Prev</button>
+          <h3 id="calMonthTitle" style="margin:0; color:var(--primary);">Month Year</h3>
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">Next ▶</button>
+        </div>
+        <div id="upcomingReminders" style="margin-bottom:14px;"></div>
+        <div class="cal-grid" id="calendarGrid"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- Add / Edit Order Modal -->
-<div class="modal-backdrop" id="orderModal">
-    <div class="modal">
-        <div class="modal-header">
-            <h2 id="modalTitle">New Client Order</h2>
-            <button class="close-btn" onclick="closeOrderModal()">&times;</button>
-        </div>
-        <form id="orderForm" onsubmit="saveOrder(event)">
-            <div class="modal-body">
-                <input type="hidden" id="orderId">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="clientName">Client Name *</label>
-                        <input type="text" id="clientName" required placeholder="e.g., Ananya Sharma">
-                    </div>
-                    <div class="form-group">
-                        <label for="clientPhone">Phone / WhatsApp</label>
-                        <input type="text" id="clientPhone" placeholder="e.g., 98765 43210">
-                    </div>
-                    <div class="form-group full">
-                        <label for="outfitDesc">Outfit / Garment Description *</label>
-                        <input type="text" id="outfitDesc" required placeholder="e.g., Bridal Banarasi Lehenga with Zardozi Blouse">
-                    </div>
-                    <div class="form-group">
-                        <label for="deliveryDate">Delivery Date</label>
-                        <input type="date" id="deliveryDate">
-                    </div>
-                    <div class="form-group">
-                        <label for="workStatus">Production Status</label>
-                        <select id="workStatus">
-                            <option value="In Progress">In Progress</option>
-                            <option value="Trial / Fitting">Trial / Fitting</option>
-                            <option value="Ready for Delivery">Ready for Delivery</option>
-                            <option value="Delivered">Delivered</option>
-                        </select>
-                    </div>
-
-                    <div class="section-divider">Making Costs Incurred (₹)</div>
-
-                    <div class="form-group">
-                        <label for="costFabric">Fabric & Lining Cost (₹)</label>
-                        <input type="number" id="costFabric" min="0" step="1" value="0" oninput="updateLiveCalc()">
-                    </div>
-                    <div class="form-group">
-                        <label for="costEmbroidery">Embroidery / Karigari / Dyeing (₹)</label>
-                        <input type="number" id="costEmbroidery" min="0" step="1" value="0" oninput="updateLiveCalc()">
-                    </div>
-                    <div class="form-group">
-                        <label for="costStitching">Master & Tailoring Labor (₹)</label>
-                        <input type="number" id="costStitching" min="0" step="1" value="0" oninput="updateLiveCalc()">
-                    </div>
-                    <div class="form-group">
-                        <label for="costOther">Trims, Latkans, Packaging & Misc (₹)</label>
-                        <input type="number" id="costOther" min="0" step="1" value="0" oninput="updateLiveCalc()">
-                    </div>
-
-                    <div class="section-divider">Client Billing & Recovery (₹)</div>
-
-                    <div class="form-group">
-                        <label for="clientQuote">Total Price Charged to Client (₹) *</label>
-                        <input type="number" id="clientQuote" min="0" step="1" required value="0" oninput="updateLiveCalc()">
-                    </div>
-                    <div class="form-group">
-                        <label for="amountReceived">Amount Received So Far (₹)</label>
-                        <input type="number" id="amountReceived" min="0" step="1" value="0" oninput="updateLiveCalc()">
-                    </div>
-                    <div class="form-group full">
-                        <label for="orderNotes">Notes / Payment History</label>
-                        <textarea id="orderNotes" rows="2" placeholder="e.g., ₹10,000 UPI advance on 12 Dec; balance at pickup"></textarea>
-                    </div>
-
-                    <div class="live-summary-box">
-                        <div class="live-stat">
-                            <span>Total Making Cost</span>
-                            <strong id="calcTotalCost">₹0</strong>
-                        </div>
-                        <div class="live-stat">
-                            <span>Outstanding Due</span>
-                            <strong id="calcOutstanding" style="color: var(--danger);">₹0</strong>
-                        </div>
-                        <div class="live-stat admin-only-block">
-                            <span>Net Profit</span>
-                            <strong id="calcProfit">₹0</strong>
-                        </div>
-                        <div class="live-stat admin-only-block">
-                            <span>Profit Margin</span>
-                            <strong id="calcMargin">0.0%</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary" id="saveOrderBtn">Save & Sync Order</button>
-            </div>
-        </form>
+<!-- ORDER MODAL -->
+<div id="orderModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="orderModalTitle">New Client Order</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeOrderModal()">✕</button>
     </div>
+    <input type="hidden" id="editOrderId">
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Client Name *</label>
+        <input type="text" id="fClientName" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" id="fClientPhone" placeholder="e.g., 98765 43210">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Outfit / Order Description *</label>
+        <input type="text" id="fOutfitDesc" placeholder="e.g., Bridal Silk Lehenga & Blouse">
+      </div>
+      <div class="form-group">
+        <label>Delivery Date *</label>
+        <input type="date" id="fDeliveryDate">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Production Status</label>
+        <select id="fWorkStatus">
+          <option value="Not Started">Not Started</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Trial / Fitting">Trial / Fitting</option>
+          <option value="Ready for Delivery">Ready for Delivery</option>
+          <option value="Delivered">Delivered</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Capture / Upload Outfit & Fabric Photo</label>
+        <input type="file" id="fPhotoInput" accept="image/*" capture="environment" onchange="handleImageUpload(event)">
+        <input type="hidden" id="fOutfitImage">
+      </div>
+    </div>
+
+    <div id="imagePreviewBox" class="hidden" style="margin-bottom:12px; display:flex; align-items:center; gap:10px;">
+      <img id="fImagePreview" src="" style="width:70px; height:70px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+      <button type="button" class="btn btn-danger btn-sm" onclick="clearImage()">Remove Photo</button>
+    </div>
+
+    <div class="form-group">
+      <label>Client Measurements (Blouse / Kurta / Lehenga Dimensions)</label>
+      <textarea id="fMeasurements" rows="2" placeholder="e.g., Length: 15, Chest: 36, Waist: 30, Sleeve: 10, Neck F/B: 7/10"></textarea>
+    </div>
+
+    <h4 style="margin:14px 0 8px; color:var(--primary); font-size:14px;">Making Costs Encoded (₹)</h4>
+    <div class="grid-4">
+      <div class="form-group">
+        <label>Fabric & Lining</label>
+        <input type="number" id="fCostFabric" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Embroidery / Dye</label>
+        <input type="number" id="fCostEmbroidery" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Tailoring Labor</label>
+        <input type="number" id="fCostStitching" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Trims & Other</label>
+        <input type="number" id="fCostOther" value="0" min="0">
+      </div>
+    </div>
+
+    <h4 style="margin:10px 0 8px; color:var(--primary); font-size:14px;">Client Billing & Recovery (₹)</h4>
+    <div class="grid-4">
+      <div class="form-group">
+        <label>Base Quote (₹)</label>
+        <input type="number" id="fBaseQuote" value="0" min="0" oninput="recalcTotalQuote()">
+      </div>
+      <div class="form-group">
+        <label>GST (%)</label>
+        <select id="fGstRate" onchange="recalcTotalQuote()">
+          <option value="0">0% (No GST)</option>
+          <option value="5">5% GST</option>
+          <option value="12">12% GST</option>
+          <option value="18">18% GST</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Total Quote (₹)</label>
+        <input type="number" id="fClientQuote" value="0" readonly style="background:#f9fafb; font-weight:700;">
+      </div>
+      <div class="form-group">
+        <label>Amount Received (₹)</label>
+        <input type="number" id="fAmountReceived" value="0" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Internal Notes</label>
+      <input type="text" id="fNotes" placeholder="Design instructions, karigar name, payment mode...">
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeOrderModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOrder()">Save Order</button>
+    </div>
+  </div>
 </div>
 
-<!-- Quick Payment Modal -->
-<div class="modal-backdrop" id="paymentModal">
-    <div class="modal" style="max-width: 420px;">
-        <div class="modal-header">
-            <h2>Record Client Payment</h2>
-            <button class="close-btn" onclick="closePaymentModal()">&times;</button>
-        </div>
-        <form onsubmit="submitQuickPayment(event)">
-            <div class="modal-body">
-                <input type="hidden" id="payOrderId">
-                <p id="payClientLabel" style="font-weight:600; margin-bottom:4px;"></p>
-                <p id="payBalanceLabel" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;"></p>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label for="payAmount">Payment Received Now (₹) *</label>
-                    <input type="number" id="payAmount" min="1" step="1" required>
-                </div>
-                <div class="form-group">
-                    <label for="payNote">Payment Note (Mode / Date)</label>
-                    <input type="text" id="payNote" placeholder="e.g., GPay on 23 Dec">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closePaymentModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary" id="savePayBtn">Add & Sync Payment</button>
-            </div>
-        </form>
+<!-- QUICK PAYMENT MODAL -->
+<div id="paymentModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h3>Record Client Payment</h3>
+      <button class="btn btn-outline btn-sm" onclick="closePaymentModal()">✕</button>
     </div>
+    <input type="hidden" id="payOrderId">
+    <p id="payOrderInfo" style="font-size:13px; color:var(--muted); margin-top:0;"></p>
+    <div class="form-group">
+      <label>Additional Amount Received Now (₹)</label>
+      <input type="number" id="payAddAmount" min="1">
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-outline" onclick="closePaymentModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitQuickPayment()">Add Payment</button>
+    </div>
+  </div>
 </div>
 
-<!-- Security / Password Settings Modal (Admin 1 Only) -->
-<div class="modal-backdrop" id="securityModal">
-    <div class="modal" style="max-width: 460px;">
-        <div class="modal-header">
-            <h2>Manage Admin Passwords</h2>
-            <button class="close-btn" onclick="closeSecurityModal()">&times;</button>
-        </div>
-        <form onsubmit="savePasswords(event)">
-            <div class="modal-body">
-                <div class="form-group" style="margin-bottom: 14px;">
-                    <label for="newPassAdmin1">Admin 1 (Owner) Password *</label>
-                    <input type="text" id="newPassAdmin1" required minlength="4">
-                </div>
-                <div class="form-group" style="margin-bottom: 10px;">
-                    <label for="newPassAdmin2">Admin 2 (Manager) Password *</label>
-                    <input type="text" id="newPassAdmin2" required minlength="4">
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeSecurityModal()">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save Passwords</button>
-            </div>
-        </form>
+<!-- PASSWORD MODAL (OWNER ONLY) -->
+<div id="passwordModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>Cloud-Synced Passwords</h3>
+      <button class="btn btn-outline btn-sm" onclick="closePasswordModal()">✕</button>
     </div>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Updating passwords here saves to your Google Sheet and applies across all devices.</p>
+    <div class="form-group">
+      <label>Kavana (Owner) Password</label>
+      <input type="text" id="newKavanaPass">
+    </div>
+    <div class="form-group">
+      <label>Accountant Password</label>
+      <input type="text" id="newAccountantPass">
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-outline" onclick="closePasswordModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCloudPasswords()">Save Passwords</button>
+    </div>
+  </div>
 </div>
+
+<!-- IMAGE LIGHTBOX -->
+<div id="imgLightbox" class="modal-backdrop hidden" onclick="this.classList.add('hidden')">
+  <img id="lightboxImg" src="" style="max-width:90%; max-height:85vh; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+</div>
+
+<!-- PRINTABLE RECEIPT AREA -->
+<div id="receiptPrintArea"></div>
 
 <script>
-    const CLOUD_URL = "https://script.google.com/macros/s/AKfycbyWnXp8xVEmXdD4LMm9Lux6xSEhgyN6CFUO2Mp34IG5rWtPljhvNAjxaVnfxBzF9Fud/exec";
-    const STORAGE_KEY = 'boutique_portal_orders_v1';
-    const AUTH_KEY = 'boutique_portal_creds_v1';
+const CLOUD_URL = "https://script.google.com/macros/s/AKfycbyWnXp8xVEmXdD4LMm9Lux6xSEhgyN6CFUO2Mp34IG5rWtPljhvNAjxaVnfxBzF9Fud/exec";
 
-    let currentFilter = 'all';
-    let activeRole = null;
-    let ordersCache = [];
-    let autoSyncTimer = null;
+let orders = [];
+let passwords = { kavanaPass: "admin123", accountantPass: "staff123" };
+let currentUser = null; // 'kavana' or 'accountant'
+let calDate = new Date();
 
-    const defaultCreds = {
-        admin1: 'admin123',
-        admin2: 'staff123'
+// Initial Cloud Fetch on Load
+window.addEventListener("DOMContentLoaded", () => {
+  fetchCloudData(false);
+  setInterval(() => { if (currentUser) fetchCloudData(false); }, 20000);
+});
+
+async function fetchCloudData(manual) {
+  const statusEl = document.getElementById("syncStatus");
+  const loginStatusEl = document.getElementById("loginStatus");
+  if (statusEl) statusEl.textContent = "Syncing...";
+  try {
+    const res = await fetch(CLOUD_URL);
+    const data = await res.json();
+    if (data.status === "ok") {
+      orders = (data.orders || []).map(o => ({
+        ...o,
+        costFabric: Number(o.costFabric) || 0,
+        costEmbroidery: Number(o.costEmbroidery) || 0,
+        costStitching: Number(o.costStitching) || 0,
+        costOther: Number(o.costOther) || 0,
+        baseQuote: Number(o.baseQuote) || Number(o.clientQuote) || 0,
+        gstRate: Number(o.gstRate) || 0,
+        clientQuote: Number(o.clientQuote) || 0,
+        amountReceived: Number(o.amountReceived) || 0
+      }));
+      if (data.settings) {
+        passwords.kavanaPass = data.settings.kavanaPass || "admin123";
+        passwords.accountantPass = data.settings.accountantPass || "staff123";
+      }
+      if (statusEl) statusEl.textContent = "Synced ✓";
+      if (loginStatusEl) loginStatusEl.textContent = "Cloud connected ✓";
+      if (currentUser) {
+        renderOrders();
+        renderCalendar();
+      }
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Offline / Retry";
+    if (loginStatusEl) loginStatusEl.textContent = "Ready (Offline fallback)";
+  }
+}
+
+function handleLogin() {
+  const role = document.getElementById("loginRole").value;
+  const pass = document.getElementById("loginPassword").value;
+  const expected = role === "kavana" ? passwords.kavanaPass : passwords.accountantPass;
+
+  if (pass === expected) {
+    currentUser = role;
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    document.getElementById("userRoleLabel").textContent =
+      role === "kavana" ? "Logged in as: Kavana (Owner)" : "Logged in as: Accountant";
+    applyRoleVisibility();
+    renderOrders();
+    renderCalendar();
+  } else {
+    alert("Incorrect password. Please try again.");
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function applyRoleVisibility() {
+  const isOwner = currentUser === "kavana";
+  document.querySelectorAll(".owner-only").forEach(el => {
+    el.classList.toggle("hidden", !isOwner);
+  });
+}
+
+function switchTab(tab) {
+  document.getElementById("ordersView").classList.toggle("hidden", tab !== "orders");
+  document.getElementById("calendarView").classList.toggle("hidden", tab !== "calendar");
+  document.getElementById("tabOrdersBtn").classList.toggle("active", tab === "orders");
+  document.getElementById("tabCalBtn").classList.toggle("active", tab === "calendar");
+  if (tab === "calendar") renderCalendar();
+}
+
+function formatINR(num) {
+  return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+}
+
+function getStatusClass(st) {
+  if (st === "Not Started") return "st-notstarted";
+  if (st === "In Progress") return "st-inprogress";
+  if (st === "Trial / Fitting") return "st-trial";
+  if (st === "Ready for Delivery") return "st-ready";
+  return "st-delivered";
+}
+
+function renderOrders() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const stFilter = document.getElementById("statusFilter").value;
+  const payFilter = document.getElementById("paymentFilter").value;
+  const isOwner = currentUser === "kavana";
+
+  let totOrders = 0, totQuoted = 0, totRec = 0, totDue = 0, totCost = 0;
+
+  const filtered = orders.filter(o => {
+    const due = o.clientQuote - o.amountReceived;
+    const matchText = (o.clientName + " " + o.clientPhone + " " + o.outfitDesc).toLowerCase().includes(q);
+    const matchSt = stFilter === "ALL" || o.workStatus === stFilter;
+    const matchPay = payFilter === "ALL" || (payFilter === "DUE" && due > 0) || (payFilter === "PAID" && due <= 0);
+    return matchText && matchSt && matchPay;
+  });
+
+  orders.forEach(o => {
+    if (o.workStatus !== "Delivered") totOrders++;
+    const cost = o.costFabric + o.costEmbroidery + o.costStitching + o.costOther;
+    totQuoted += o.clientQuote;
+    totRec += o.amountReceived;
+    totDue += Math.max(0, o.clientQuote - o.amountReceived);
+    totCost += cost;
+  });
+
+  const netProfit = totQuoted - totCost;
+  const marginPct = totQuoted > 0 ? ((netProfit / totQuoted) * 100).toFixed(1) : 0;
+
+  document.getElementById("kpiOrders").textContent = totOrders;
+  document.getElementById("kpiQuoted").textContent = formatINR(totQuoted);
+  document.getElementById("kpiReceived").textContent = formatINR(totRec);
+  document.getElementById("kpiDue").textContent = formatINR(totDue);
+  document.getElementById("kpiCost").textContent = formatINR(totCost);
+  document.getElementById("kpiProfit").textContent = `${formatINR(netProfit)} (${marginPct}%)`;
+
+  const tbody = document.getElementById("ordersTableBody");
+  tbody.innerHTML = "";
+
+  filtered.slice().reverse().forEach(o => {
+    const cost = o.costFabric + o.costEmbroidery + o.costStitching + o.costOther;
+    const due = Math.max(0, o.clientQuote - o.amountReceived);
+    const profit = o.clientQuote - cost;
+    const margin = o.clientQuote > 0 ? ((profit / o.clientQuote) * 100).toFixed(1) : 0;
+
+    const imgHtml = o.outfitImage
+      ? `<img src="${o.outfitImage}" class="thumb-img" onclick="viewImage('${o.outfitImage}')">`
+      : `<div style="width:48px;height:48px;background:#f3f4f6;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#9ca3af;">No Pic</div>`;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${imgHtml}</td>
+      <td>
+        <strong>${o.clientName}</strong> <span style="color:var(--muted);font-size:12px;">${o.clientPhone || ""}</span><br>
+        <span>${o.outfitDesc}</span>
+        ${o.measurements ? `<div style="font-size:11.5px;color:var(--primary);margin-top:3px;">📏 ${o.measurements}</div>` : ""}
+      </td>
+      <td>
+        <div style="font-weight:600;">${o.deliveryDate || "No date"}</div>
+        <span class="badge ${getStatusClass(o.workStatus)}">${o.workStatus}</span>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">By: ${o.updatedBy || "-"}</div>
+      </td>
+      <td class="${isOwner ? "" : "hidden"}">
+        <strong>${formatINR(cost)}</strong>
+        <div style="font-size:11px;color:var(--muted);">F:${o.costFabric} E:${o.costEmbroidery} S:${o.costStitching} O:${o.costOther}</div>
+      </td>
+      <td>
+        <strong>${formatINR(o.clientQuote)}</strong>
+        ${o.gstRate > 0 ? `<div style="font-size:11px;color:var(--muted);">Base ₹${o.baseQuote} + ${o.gstRate}% GST</div>` : ""}
+      </td>
+      <td>
+        <div style="color:var(--success);font-weight:600;">Paid: ${formatINR(o.amountReceived)}</div>
+        <div style="color:${due > 0 ? "var(--danger)" : "var(--muted)"};font-weight:600;">Due: ${formatINR(due)}</div>
+      </td>
+      <td class="${isOwner ? "" : "hidden"}">
+        <strong style="color:${profit >= 0 ? "var(--success)" : "var(--danger)"}">${formatINR(profit)}</strong>
+        <div style="font-size:11.5px;">(${margin}%)</div>
+      </td>
+      <td>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          ${due > 0 ? `<button class="btn btn-outline btn-sm" onclick="openPaymentModal('${o.id}')">+ Pay</button>` : ""}
+          <button class="btn btn-outline btn-sm" onclick="editOrder('${o.id}')">Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="printReceipt('${o.id}')">🖨 Receipt</button>
+          ${isOwner ? `<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Del</button>` : ""}
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Image Compression for Google Sheets Storage
+function handleImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const maxW = 320;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressed = canvas.toDataURL("image/jpeg", 0.65);
+      document.getElementById("fOutfitImage").value = compressed;
+      document.getElementById("fImagePreview").src = compressed;
+      document.getElementById("imagePreviewBox").classList.remove("hidden");
     };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
-    function getCreds() {
-        const raw = localStorage.getItem(AUTH_KEY);
-        if (!raw) {
-            localStorage.setItem(AUTH_KEY, JSON.stringify(defaultCreds));
-            return { ...defaultCreds };
-        }
-        try {
-            return JSON.parse(raw);
-        } catch (e) {
-            return { ...defaultCreds };
-        }
-    }
+function clearImage() {
+  document.getElementById("fOutfitImage").value = "";
+  document.getElementById("fPhotoInput").value = "";
+  document.getElementById("imagePreviewBox").classList.add("hidden");
+}
 
-    function handleLogin(e) {
-        e.preventDefault();
-        const role = document.getElementById('loginRole').value;
-        const pass = document.getElementById('loginPassword').value;
-        const creds = getCreds();
-        const errBox = document.getElementById('authError');
+function viewImage(src) {
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("imgLightbox").classList.remove("hidden");
+}
 
-        if (creds[role] && pass === creds[role]) {
-            activeRole = role;
-            errBox.style.display = 'none';
-            document.getElementById('loginPassword').value = '';
-            applyRolePermissions();
-            document.getElementById('authOverlay').style.display = 'none';
-            document.getElementById('appShell').style.display = 'block';
-            initPortal();
-        } else {
-            errBox.style.display = 'block';
-        }
-    }
+function recalcTotalQuote() {
+  const base = Number(document.getElementById("fBaseQuote").value) || 0;
+  const gst = Number(document.getElementById("fGstRate").value) || 0;
+  const total = Math.round(base + (base * gst / 100));
+  document.getElementById("fClientQuote").value = total;
+}
 
-    function logout() {
-        activeRole = null;
-        if (autoSyncTimer) clearInterval(autoSyncTimer);
-        document.body.classList.remove('role-admin1', 'role-admin2');
-        document.getElementById('appShell').style.display = 'none';
-        document.getElementById('authOverlay').style.display = 'flex';
-    }
+function openOrderModal() {
+  document.getElementById("orderModalTitle").textContent = "New Client Order";
+  document.getElementById("editOrderId").value = "";
+  document.getElementById("fClientName").value = "";
+  document.getElementById("fClientPhone").value = "";
+  document.getElementById("fOutfitDesc").value = "";
+  document.getElementById("fDeliveryDate").value = "";
+  document.getElementById("fWorkStatus").value = "Not Started";
+  document.getElementById("fMeasurements").value = "";
+  document.getElementById("fCostFabric").value = 0;
+  document.getElementById("fCostEmbroidery").value = 0;
+  document.getElementById("fCostStitching").value = 0;
+  document.getElementById("fCostOther").value = 0;
+  document.getElementById("fBaseQuote").value = 0;
+  document.getElementById("fGstRate").value = 0;
+  document.getElementById("fClientQuote").value = 0;
+  document.getElementById("fAmountReceived").value = 0;
+  document.getElementById("fNotes").value = "";
+  clearImage();
+  document.getElementById("orderModal").classList.remove("hidden");
+}
 
-    function applyRolePermissions() {
-        document.body.classList.remove('role-admin1', 'role-admin2');
-        document.body.classList.add(`role-${activeRole}`);
+function editOrder(id) {
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  document.getElementById("orderModalTitle").textContent = "Edit Client Order";
+  document.getElementById("editOrderId").value = o.id;
+  document.getElementById("fClientName").value = o.clientName;
+  document.getElementById("fClientPhone").value = o.clientPhone || "";
+  document.getElementById("fOutfitDesc").value = o.outfitDesc;
+  document.getElementById("fDeliveryDate").value = o.deliveryDate || "";
+  document.getElementById("fWorkStatus").value = o.workStatus || "Not Started";
+  document.getElementById("fMeasurements").value = o.measurements || "";
+  document.getElementById("fCostFabric").value = o.costFabric;
+  document.getElementById("fCostEmbroidery").value = o.costEmbroidery;
+  document.getElementById("fCostStitching").value = o.costStitching;
+  document.getElementById("fCostOther").value = o.costOther;
+  document.getElementById("fBaseQuote").value = o.baseQuote || o.clientQuote;
+  document.getElementById("fGstRate").value = o.gstRate || 0;
+  document.getElementById("fClientQuote").value = o.clientQuote;
+  document.getElementById("fAmountReceived").value = o.amountReceived;
+  document.getElementById("fNotes").value = o.notes || "";
 
-        const badge = document.getElementById('activeRoleBadge');
-        badge.textContent = activeRole === 'admin1'
-            ? 'Admin 1 (Owner — Full Access)'
-            : 'Admin 2 (Manager — Restricted View)';
-    }
+  if (o.outfitImage) {
+    document.getElementById("fOutfitImage").value = o.outfitImage;
+    document.getElementById("fImagePreview").src = o.outfitImage;
+    document.getElementById("imagePreviewBox").classList.remove("hidden");
+  } else {
+    clearImage();
+  }
+  document.getElementById("orderModal").classList.remove("hidden");
+}
 
-    function initPortal() {
-        const localRaw = localStorage.getItem(STORAGE_KEY);
-        if (localRaw) {
-            try { ordersCache = JSON.parse(localRaw); } catch (e) { ordersCache = []; }
-        }
-        renderDashboard();
-        syncFromCloud(false);
-        if (autoSyncTimer) clearInterval(autoSyncTimer);
-        autoSyncTimer = setInterval(() => syncFromCloud(false), 15000);
-    }
+function closeOrderModal() {
+  document.getElementById("orderModal").classList.add("hidden");
+}
 
-    function updateSyncUI(statusText, isLive) {
-        const pill = document.getElementById('syncStatusPill');
-        const subText = document.getElementById('lastSyncText');
-        pill.className = isLive ? 'sync-pill live' : 'sync-pill offline';
-        pill.textContent = statusText;
-        if (isLive) {
-            const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            subText.textContent = `Connected to your shared Google Sheet • Last synced at ${now}`;
-        }
-    }
+async function saveOrder() {
+  const clientName = document.getElementById("fClientName").value.trim();
+  const outfitDesc = document.getElementById("fOutfitDesc").value.trim();
+  if (!clientName || !outfitDesc) {
+    alert("Please enter Client Name and Outfit Description.");
+    return;
+  }
 
-    async function syncFromCloud(manual) {
-        const btn = document.getElementById('refreshBtn');
-        if (manual) {
-            btn.disabled = true;
-            btn.textContent = 'Syncing...';
-        }
-        updateSyncUI('↻ Syncing...', true);
+  const existingId = document.getElementById("editOrderId").value;
+  const orderObj = {
+    id: existingId || "NU-" + Date.now(),
+    clientName,
+    clientPhone: document.getElementById("fClientPhone").value.trim(),
+    outfitDesc,
+    deliveryDate: document.getElementById("fDeliveryDate").value,
+    workStatus: document.getElementById("fWorkStatus").value,
+    measurements: document.getElementById("fMeasurements").value.trim(),
+    outfitImage: document.getElementById("fOutfitImage").value,
+    costFabric: Number(document.getElementById("fCostFabric").value) || 0,
+    costEmbroidery: Number(document.getElementById("fCostEmbroidery").value) || 0,
+    costStitching: Number(document.getElementById("fCostStitching").value) || 0,
+    costOther: Number(document.getElementById("fCostOther").value) || 0,
+    baseQuote: Number(document.getElementById("fBaseQuote").value) || 0,
+    gstRate: Number(document.getElementById("fGstRate").value) || 0,
+    clientQuote: Number(document.getElementById("fClientQuote").value) || 0,
+    amountReceived: Number(document.getElementById("fAmountReceived").value) || 0,
+    notes: document.getElementById("fNotes").value.trim(),
+    updatedBy: currentUser === "kavana" ? "Kavana" : "Accountant"
+  };
 
-        try {
-            const res = await fetch(CLOUD_URL);
-            const data = await res.json();
-            if (data.status === 'ok' && Array.isArray(data.orders)) {
-                ordersCache = data.orders.reverse();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersCache));
-                renderDashboard();
-                updateSyncUI('● Cloud Synced', true);
-            } else {
-                updateSyncUI('⚠ Sync Warning', false);
-            }
-        } catch (err) {
-            updateSyncUI('⚠ Offline / Retry Needed', false);
-        } finally {
-            if (manual) {
-                btn.disabled = false;
-                btn.textContent = '↻ Sync Now';
-            }
-        }
-    }
+  if (existingId) {
+    const idx = orders.findIndex(x => String(x.id) === String(existingId));
+    if (idx > -1) orders[idx] = orderObj;
+  } else {
+    orders.push(orderObj);
+  }
 
-    async function pushToCloud(payload) {
-        updateSyncUI('↑ Saving to Cloud...', true);
-        try {
-            await fetch(CLOUD_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-            });
-            await syncFromCloud(false);
-        } catch (err) {
-            updateSyncUI('⚠ Saved Locally (Cloud Retry Needed)', false);
-        }
-    }
+  closeOrderModal();
+  renderOrders();
+  renderCalendar();
 
-    function openSecurityModal() {
-        if (activeRole !== 'admin1') return;
-        const creds = getCreds();
-        document.getElementById('newPassAdmin1').value = creds.admin1;
-        document.getElementById('newPassAdmin2').value = creds.admin2;
-        document.getElementById('securityModal').classList.add('open');
-    }
+  document.getElementById("syncStatus").textContent = "Saving...";
+  await fetch(CLOUD_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "save", order: orderObj })
+  });
+  document.getElementById("syncStatus").textContent = "Synced ✓";
+}
 
-    function closeSecurityModal() {
-        document.getElementById('securityModal').classList.remove('open');
-    }
+function openPaymentModal(id) {
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  const due = Math.max(0, o.clientQuote - o.amountReceived);
+  document.getElementById("payOrderId").value = o.id;
+  document.getElementById("payOrderInfo").textContent = `${o.clientName} — Balance Due: ${formatINR(due)}`;
+  document.getElementById("payAddAmount").value = due;
+  document.getElementById("paymentModal").classList.remove("hidden");
+}
 
-    function savePasswords(e) {
-        e.preventDefault();
-        if (activeRole !== 'admin1') return;
-        const p1 = document.getElementById('newPassAdmin1').value.trim();
-        const p2 = document.getElementById('newPassAdmin2').value.trim();
-        if (p1.length < 4 || p2.length < 4) return;
-        localStorage.setItem(AUTH_KEY, JSON.stringify({ admin1: p1, admin2: p2 }));
-        closeSecurityModal();
-        alert('Passwords updated successfully!');
-    }
+function closePaymentModal() {
+  document.getElementById("paymentModal").classList.add("hidden");
+}
 
-    function formatINR(num) {
-        return '₹' + Math.round(num).toLocaleString('en-IN');
-    }
+async function submitQuickPayment() {
+  const id = document.getElementById("payOrderId").value;
+  const add = Number(document.getElementById("payAddAmount").value) || 0;
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o || add <= 0) return;
 
-    function getOrderMetrics(o) {
-        const totalCost = (Number(o.costFabric) || 0) +
-                          (Number(o.costEmbroidery) || 0) +
-                          (Number(o.costStitching) || 0) +
-                          (Number(o.costOther) || 0);
-        const quote = Number(o.clientQuote) || 0;
-        const received = Number(o.amountReceived) || 0;
-        const outstanding = Math.max(0, quote - received);
-        const profit = quote - totalCost;
-        const margin = quote > 0 ? (profit / quote) * 100 : 0;
-        return { totalCost, quote, received, outstanding, profit, margin };
-    }
+  o.amountReceived += add;
+  o.updatedBy = currentUser === "kavana" ? "Kavana" : "Accountant";
+  closePaymentModal();
+  renderOrders();
 
-    function setFilter(filter, btn) {
-        currentFilter = filter;
-        document.querySelectorAll('.filter-pill').forEach(el => el.classList.remove('active'));
-        btn.classList.add('active');
-        renderTable();
-    }
+  document.getElementById("syncStatus").textContent = "Saving...";
+  await fetch(CLOUD_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "save", order: o })
+  });
+  document.getElementById("syncStatus").textContent = "Synced ✓";
+}
 
-    function renderDashboard() {
-        let totalBilled = 0, totalCost = 0, totalReceived = 0, totalOutstanding = 0, pendingCount = 0;
+async function deleteOrder(id) {
+  if (!confirm("Delete this order permanently?")) return;
+  orders = orders.filter(x => String(x.id) !== String(id));
+  renderOrders();
+  renderCalendar();
+  document.getElementById("syncStatus").textContent = "Deleting...";
+  await fetch(CLOUD_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "delete", id })
+  });
+  document.getElementById("syncStatus").textContent = "Synced ✓";
+}
 
-        ordersCache.forEach(o => {
-            const m = getOrderMetrics(o);
-            totalBilled += m.quote;
-            totalCost += m.totalCost;
-            totalReceived += m.received;
-            totalOutstanding += m.outstanding;
-            if (m.outstanding > 0) pendingCount++;
-        });
+// Cloud Passwords
+function openPasswordModal() {
+  document.getElementById("newKavanaPass").value = passwords.kavanaPass;
+  document.getElementById("newAccountantPass").value = passwords.accountantPass;
+  document.getElementById("passwordModal").classList.remove("hidden");
+}
+function closePasswordModal() {
+  document.getElementById("passwordModal").classList.add("hidden");
+}
+async function saveCloudPasswords() {
+  const kp = document.getElementById("newKavanaPass").value.trim();
+  const ap = document.getElementById("newAccountantPass").value.trim();
+  if (!kp || !ap) { alert("Passwords cannot be empty."); return; }
+  passwords.kavanaPass = kp;
+  passwords.accountantPass = ap;
+  closePasswordModal();
+  document.getElementById("syncStatus").textContent = "Saving passwords...";
+  await fetch(CLOUD_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "savePasswords", kavanaPass: kp, accountantPass: ap })
+  });
+  document.getElementById("syncStatus").textContent = "Synced ✓";
+  alert("Passwords updated across all devices!");
+}
 
-        const totalProfit = totalBilled - totalCost;
-        const overallMargin = totalBilled > 0 ? (totalProfit / totalBilled) * 100 : 0;
-        const recoveryPct = totalBilled > 0 ? (totalReceived / totalBilled) * 100 : 0;
+// Delivery Calendar & Reminders
+function changeMonth(delta) {
+  calDate.setMonth(calDate.getMonth() + delta);
+  renderCalendar();
+}
 
-        document.getElementById('kpiBilled').textContent = formatINR(totalBilled);
-        document.getElementById('kpiOrderCount').textContent = `${ordersCache.length} total order${ordersCache.length === 1 ? '' : 's'}`;
-        document.getElementById('kpiCost').textContent = formatINR(totalCost);
-        document.getElementById('kpiReceived').textContent = formatINR(totalReceived);
-        document.getElementById('kpiRecoveryRate').textContent = `${recoveryPct.toFixed(1)}% of billed collected`;
-        document.getElementById('kpiOutstanding').textContent = formatINR(totalOutstanding);
-        document.getElementById('kpiPendingOrders').textContent = `${pendingCount} order${pendingCount === 1 ? '' : 's'} with balance due`;
+function renderCalendar() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("calMonthTitle").textContent = `${monthNames[month]} ${year}`;
 
-        const profitEl = document.getElementById('kpiProfit');
-        profitEl.textContent = formatINR(totalProfit);
-        profitEl.style.color = totalProfit >= 0 ? 'var(--success)' : 'var(--danger)';
-        document.getElementById('kpiMarginPct').textContent = `${overallMargin.toFixed(1)}% overall net margin`;
+  const todayStr = new Date().toISOString().split("T")[0];
 
-        renderTable();
-    }
+  // Reminders Banner
+  const pending = orders.filter(o => o.workStatus !== "Delivered" && o.deliveryDate);
+  const overdue = pending.filter(o => o.deliveryDate < todayStr);
+  const dueToday = pending.filter(o => o.deliveryDate === todayStr);
 
-    function renderTable() {
-        const query = document.getElementById('searchInput').value.trim().toLowerCase();
-        const tbody = document.getElementById('ordersTableBody');
-        const isAdmin1 = activeRole === 'admin1';
+  let remHtml = "";
+  if (overdue.length > 0) {
+    remHtml += `<div style="background:#fee2e2;color:#991b1b;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:6px;">
+      ⚠️ <strong>Overdue Deliveries (${overdue.length}):</strong> ${overdue.map(x => `${x.clientName} (${x.deliveryDate})`).join(", ")}
+    </div>`;
+  }
+  if (dueToday.length > 0) {
+    remHtml += `<div style="background:#fef3c7;color:#92400e;padding:8px 12px;border-radius:8px;font-size:13px;">
+      🔔 <strong>Due Today (${dueToday.length}):</strong> ${dueToday.map(x => `${x.clientName} — ${x.outfitDesc}`).join(", ")}
+    </div>`;
+  }
+  document.getElementById("upcomingReminders").innerHTML = remHtml;
 
-        const filtered = ordersCache.filter(o => {
-            const m = getOrderMetrics(o);
-            if (currentFilter === 'due' && m.outstanding <= 0) return false;
-            if (currentFilter === 'paid' && m.outstanding > 0) return false;
-            if (currentFilter === 'in_progress' && o.workStatus === 'Delivered') return false;
+  const grid = document.getElementById("calendarGrid");
+  grid.innerHTML = "";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d => {
+    grid.innerHTML += `<div class="cal-day-name">${d}</div>`;
+  });
 
-            if (query) {
-                const hay = `${o.id} ${o.clientName} ${o.clientPhone} ${o.outfitDesc}`.toLowerCase();
-                if (!hay.includes(query)) return false;
-            }
-            return true;
-        });
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-        if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No orders yet. Click <strong>+ New Order</strong> to add your first client order!</td></tr>`;
-            return;
-        }
+  for (let i = 0; i < firstDay; i++) {
+    grid.innerHTML += `<div class="cal-cell" style="background:#f9fafb;"></div>`;
+  }
 
-        tbody.innerHTML = filtered.map(o => {
-            const m = getOrderMetrics(o);
-            let payBadge = `<span class="badge badge-paid">Paid in Full</span>`;
-            if (m.received === 0 && m.quote > 0) {
-                payBadge = `<span class="badge badge-unpaid">Unpaid</span>`;
-            } else if (m.outstanding > 0) {
-                payBadge = `<span class="badge badge-partial">Part Paid</span>`;
-            }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const mm = String(month + 1).padStart(2, "0");
+    const dd = String(day).padStart(2, "0");
+    const dateStr = `${year}-${mm}-${dd}`;
+    const dayOrders = orders.filter(o => o.deliveryDate === dateStr);
 
-            const marginClass = m.profit >= 0 ? 'margin-pos' : 'margin-neg';
-            const dueDateText = o.deliveryDate ? `Due: ${String(o.deliveryDate).slice(0, 10)}` : 'No due date';
-            const auditInfo = o.updatedBy
-                ? `<div class="audit-tag">By ${escapeHTML(o.updatedBy)}${o.updatedAt ? ' • ' + escapeHTML(o.updatedAt) : ''}</div>`
-                : '';
+    let evHtml = dayOrders.map(o => {
+      let cls = "cal-event";
+      if (o.workStatus === "Delivered") cls += " done";
+      else if (dateStr < todayStr) cls += " overdue";
+      return `<div class="${cls}" title="${o.clientName}: ${o.outfitDesc}" onclick="editOrder('${o.id}')">${o.clientName}</div>`;
+    }).join("");
 
-            const profitCell = isAdmin1
-                ? `<div class="${marginClass}">${formatINR(m.profit)}</div>
-                   <div style="font-size:0.78rem;" class="${marginClass}">${m.margin.toFixed(1)}%</div>`
-                : `<span class="restricted-cell">Owner Only</span>`;
+    grid.innerHTML += `
+      <div class="cal-cell ${dateStr === todayStr ? "today" : ""}">
+        <div class="cal-date-num">${day}</div>
+        ${evHtml}
+      </div>
+    `;
+  }
+}
 
-            const deleteBtn = isAdmin1
-                ? `<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Delete</button>`
-                : '';
+// Printable Receipt
+function printReceipt(id) {
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+  const due = Math.max(0, o.clientQuote - o.amountReceived);
+  const gstAmt = o.clientQuote - (o.baseQuote || o.clientQuote);
 
-            return `
-                <tr>
-                    <td>
-                        <div class="client-name">${escapeHTML(o.clientName)} <span style="font-weight:400; color:var(--text-muted); font-size:0.8rem;">(${escapeHTML(o.id)})</span></div>
-                        <div class="outfit-desc">${escapeHTML(o.outfitDesc)}</div>
-                        <div class="cost-breakdown-mini">${escapeHTML(o.clientPhone || '')} • ${dueDateText}</div>
-                        ${auditInfo}
-                    </td>
-                    <td>
-                        <div style="margin-bottom:5px;">${payBadge}</div>
-                        <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHTML(o.workStatus)}</div>
-                    </td>
-                    <td>
-                        <div class="num">${formatINR(m.totalCost)}</div>
-                        <div class="cost-breakdown-mini">
-                            Fab: ${formatINR(o.costFabric)} | Emb: ${formatINR(o.costEmbroidery)}<br>
-                            Sti: ${formatINR(o.costStitching)} | Misc: ${formatINR(o.costOther)}
-                        </div>
-                    </td>
-                    <td class="num"><strong>${formatINR(m.quote)}</strong></td>
-                    <td class="num" style="color: var(--success);">${formatINR(m.received)}</td>
-                    <td class="num" style="color: ${m.outstanding > 0 ? 'var(--danger)' : 'var(--text-muted)'};">
-                        <strong>${formatINR(m.outstanding)}</strong>
-                    </td>
-                    <td class="num">${profitCell}</td>
-                    <td>
-                        <div class="row-actions">
-                            ${m.outstanding > 0 ? `<button class="btn btn-outline btn-sm" onclick="openPaymentModal('${o.id}')">+ Payment</button>` : ''}
-                            <button class="btn btn-outline btn-sm" onclick="editOrder('${o.id}')">Edit</button>
-                            ${deleteBtn}
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-    }
+  document.getElementById("receiptPrintArea").innerHTML = `
+    <div style="max-width:650px; margin:0 auto; border:1px solid #ccc; padding:28px; border-radius:8px;">
+      <div style="text-align:center; border-bottom:2px solid #1e3a2f; padding-bottom:14px; margin-bottom:18px;">
+        <h1 style="margin:0; color:#1e3a2f; font-size:26px;">Nalmeya Uduge</h1>
+        <p style="margin:4px 0; font-size:13px; color:#444;">Bengaluru 560049, Karnataka, India</p>
+        <p style="margin:2px 0; font-size:13px; color:#444;">Phone: +91 91802 38179 | GSTIN: No GSTIN</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:18px;">
+        <div>
+          <strong>Billed To:</strong><br>
+          ${o.clientName}<br>
+          ${o.clientPhone || ""}
+        </div>
+        <div style="text-align:right;">
+          <strong>Order ID:</strong> ${o.id}<br>
+          <strong>Delivery Date:</strong> ${o.deliveryDate || "TBD"}<br>
+          <strong>Status:</strong> ${o.workStatus}
+        </div>
+      </div>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:18px; font-size:14px;">
+        <thead>
+          <tr style="background:#f3f4f6;">
+            <th style="border:1px solid #ddd; padding:8px; text-align:left;">Description</th>
+            <th style="border:1px solid #ddd; padding:8px; text-align:right;">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #ddd; padding:8px;">
+              <strong>${o.outfitDesc}</strong>
+              ${o.measurements ? `<div style="font-size:12px; color:#555; margin-top:4px;">Measurements: ${o.measurements}</div>` : ""}
+            </td>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right;">${formatINR(o.baseQuote || o.clientQuote)}</td>
+          </tr>
+          ${o.gstRate > 0 ? `
+          <tr>
+            <td style="border:1px solid #ddd; padding:8px;">GST (${o.gstRate}%)</td>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right;">${formatINR(gstAmt)}</td>
+          </tr>` : ""}
+          <tr>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right;"><strong>Total Amount</strong></td>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right;"><strong>${formatINR(o.clientQuote)}</strong></td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right; color:#15803d;">Amount Paid</td>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right; color:#15803d;">${formatINR(o.amountReceived)}</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right; color:#dc2626;"><strong>Balance Due</strong></td>
+            <td style="border:1px solid #ddd; padding:8px; text-align:right; color:#dc2626;"><strong>${formatINR(due)}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="text-align:center; font-size:12px; color:#666; margin-top:24px;">Thank you for choosing Nalmeya Uduge!</p>
+    </div>
+  `;
+  window.print();
+}
 
-    function escapeHTML(str) {
-        return String(str || '').replace(/[&<>"']/g, m => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        })[m]);
-    }
-
-    function updateLiveCalc() {
-        const tempOrder = {
-            costFabric: document.getElementById('costFabric').value,
-            costEmbroidery: document.getElementById('costEmbroidery').value,
-            costStitching: document.getElementById('costStitching').value,
-            costOther: document.getElementById('costOther').value,
-            clientQuote: document.getElementById('clientQuote').value,
-            amountReceived: document.getElementById('amountReceived').value
-        };
-        const m = getOrderMetrics(tempOrder);
-        document.getElementById('calcTotalCost').textContent = formatINR(m.totalCost);
-        document.getElementById('calcOutstanding').textContent = formatINR(m.outstanding);
-        const profEl = document.getElementById('calcProfit');
-        profEl.textContent = formatINR(m.profit);
-        profEl.style.color = m.profit >= 0 ? 'var(--success)' : 'var(--danger)';
-        const marEl = document.getElementById('calcMargin');
-        marEl.textContent = `${m.margin.toFixed(1)}%`;
-        marEl.style.color = m.profit >= 0 ? 'var(--success)' : 'var(--danger)';
-    }
-
-    function openOrderModal() {
-        document.getElementById('orderForm').reset();
-        document.getElementById('orderId').value = '';
-        document.getElementById('modalTitle').textContent = 'New Client Order';
-        updateLiveCalc();
-        document.getElementById('orderModal').classList.add('open');
-    }
-
-    function closeOrderModal() {
-        document.getElementById('orderModal').classList.remove('open');
-    }
-
-    function editOrder(id) {
-        const o = ordersCache.find(item => String(item.id) === String(id));
-        if (!o) return;
-
-        document.getElementById('orderId').value = o.id;
-        document.getElementById('modalTitle').textContent = `Edit Order (${o.id})`;
-        document.getElementById('clientName').value = o.clientName;
-        document.getElementById('clientPhone').value = o.clientPhone || '';
-        document.getElementById('outfitDesc').value = o.outfitDesc;
-        document.getElementById('deliveryDate').value = o.deliveryDate ? String(o.deliveryDate).slice(0, 10) : '';
-        document.getElementById('workStatus').value = o.workStatus || 'In Progress';
-        document.getElementById('costFabric').value = o.costFabric || 0;
-        document.getElementById('costEmbroidery').value = o.costEmbroidery || 0;
-        document.getElementById('costStitching').value = o.costStitching || 0;
-        document.getElementById('costOther').value = o.costOther || 0;
-        document.getElementById('clientQuote').value = o.clientQuote || 0;
-        document.getElementById('amountReceived').value = o.amountReceived || 0;
-        document.getElementById('orderNotes').value = o.notes || '';
-
-        updateLiveCalc();
-        document.getElementById('orderModal').classList.add('open');
-    }
-
-    async function saveOrder(e) {
-        e.preventDefault();
-        const existingId = document.getElementById('orderId').value;
-        const roleLabel = activeRole === 'admin1' ? 'Admin 1' : 'Admin 2';
-
-        const orderObj = {
-            id: existingId || 'ORD-' + Math.floor(100 + Math.random() * 900),
-            clientName: document.getElementById('clientName').value.trim(),
-            clientPhone: document.getElementById('clientPhone').value.trim(),
-            outfitDesc: document.getElementById('outfitDesc').value.trim(),
-            deliveryDate: document.getElementById('deliveryDate').value,
-            workStatus: document.getElementById('workStatus').value,
-            costFabric: Number(document.getElementById('costFabric').value) || 0,
-            costEmbroidery: Number(document.getElementById('costEmbroidery').value) || 0,
-            costStitching: Number(document.getElementById('costStitching').value) || 0,
-            costOther: Number(document.getElementById('costOther').value) || 0,
-            clientQuote: Number(document.getElementById('clientQuote').value) || 0,
-            amountReceived: Number(document.getElementById('amountReceived').value) || 0,
-            notes: document.getElementById('orderNotes').value.trim(),
-            updatedBy: roleLabel
-        };
-
-        if (existingId) {
-            const idx = ordersCache.findIndex(item => String(item.id) === String(existingId));
-            if (idx > -1) ordersCache[idx] = orderObj;
-        } else {
-            ordersCache.unshift(orderObj);
-        }
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersCache));
-        closeOrderModal();
-        renderDashboard();
-
-        await pushToCloud({ action: 'save', order: orderObj });
-    }
-
-    async function deleteOrder(id) {
-        if (activeRole !== 'admin1') return;
-        if (!confirm('Delete this client order from all devices permanently?')) return;
-        ordersCache = ordersCache.filter(o => String(o.id) !== String(id));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersCache));
-        renderDashboard();
-
-        await pushToCloud({ action: 'delete', id: id });
-    }
-
-    function openPaymentModal(id) {
-        const o = ordersCache.find(item => String(item.id) === String(id));
-        if (!o) return;
-        const m = getOrderMetrics(o);
-        document.getElementById('payOrderId').value = o.id;
-        document.getElementById('payClientLabel').textContent = `${o.clientName} (${o.id})`;
-        document.getElementById('payBalanceLabel').textContent = `Current Outstanding: ${formatINR(m.outstanding)}`;
-        document.getElementById('payAmount').value = m.outstanding;
-        document.getElementById('payNote').value = '';
-        document.getElementById('paymentModal').classList.add('open');
-    }
-
-    function closePaymentModal() {
-        document.getElementById('paymentModal').classList.remove('open');
-    }
-
-    async function submitQuickPayment(e) {
-        e.preventDefault();
-        const id = document.getElementById('payOrderId').value;
-        const amt = Number(document.getElementById('payAmount').value) || 0;
-        const note = document.getElementById('payNote').value.trim();
-        const roleLabel = activeRole === 'admin1' ? 'Admin 1' : 'Admin 2';
-
-        const idx = ordersCache.findIndex(item => String(item.id) === String(id));
-        if (idx > -1 && amt > 0) {
-            ordersCache[idx].amountReceived = (Number(ordersCache[idx].amountReceived) || 0) + amt;
-            ordersCache[idx].updatedBy = roleLabel;
-            if (note) {
-                const stamp = `₹${amt.toLocaleString('en-IN')} (${note} - by ${roleLabel})`;
-                ordersCache[idx].notes = ordersCache[idx].notes ? `${ordersCache[idx].notes} | ${stamp}` : stamp;
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersCache));
-            closePaymentModal();
-            renderDashboard();
-
-            await pushToCloud({ action: 'save', order: ordersCache[idx] });
-        }
-    }
-
-    function exportCSV() {
-        if (activeRole !== 'admin1') return;
-        const headers = [
-            'Order ID', 'Client Name', 'Phone', 'Outfit Description', 'Delivery Date', 'Status',
-            'Fabric Cost', 'Embroidery Cost', 'Stitching Cost', 'Misc Cost', 'Total Cost',
-            'Client Quote', 'Amount Received', 'Outstanding Balance', 'Net Profit', 'Profit Margin (%)', 'Updated By', 'Notes'
-        ];
-
-        const rows = ordersCache.map(o => {
-            const m = getOrderMetrics(o);
-            return [
-                o.id, o.clientName, o.clientPhone, o.outfitDesc, o.deliveryDate, o.workStatus,
-                o.costFabric, o.costEmbroidery, o.costStitching, o.costOther, m.totalCost,
-                m.quote, m.received, m.outstanding, m.profit, m.margin.toFixed(2), o.updatedBy || '', o.notes
-            ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(',');
-        });
-
-        const csv = [headers.join(','), ...rows].join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'boutique-orders-ledger.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
+function exportCSV() {
+  const headers = ["ID","Client","Phone","Outfit","DeliveryDate","Status","Measurements","FabricCost","EmbroideryCost","TailoringCost","OtherCost","BaseQuote","GSTRate","TotalQuote","Received","Due","UpdatedBy"];
+  const rows = orders.map(o => [
+    o.id, `"${o.clientName}"`, `"${o.clientPhone || ""}"`, `"${o.outfitDesc}"`, o.deliveryDate, o.workStatus,
+    `"${(o.measurements || "").replace(/"/g, '""')}"`, o.costFabric, o.costEmbroidery, o.costStitching, o.costOther,
+    o.baseQuote, o.gstRate, o.clientQuote, o.amountReceived, Math.max(0, o.clientQuote - o.amountReceived), o.updatedBy
+  ]);
+  const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "nalmeya-uduge-ledger.csv";
+  a.click();
+}
 </script>
 </body>
 </html>
