@@ -1,133 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nalmeya Uduge — Boutique Studio Portal</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nalmeya Uduge — Boutique Order & Margin Portal</title>
 <style>
   :root {
-    --bg: #F5F4F0;
-    --card: #FFFFFF;
-    --sage: #EEF3EC;
-    --sage-pill: #E4EDE1;
-    --beige: #F9F7F2;
-    --olive: #5C7254;
-    --olive-dark: #45583E;
-    --charcoal: #2B2E2A;
-    --muted: #6E736C;
-    --border: #E2E5DF;
-    --dotted: #CFD3CC;
-    --red: #B84A4A;
+    --bg: #f6f7f5;
+    --card: #ffffff;
+    --sage: #e6ede7;
+    --sage-dark: #4f6b58;
+    --olive: #5e7463;
+    --beige: #f5efe6;
+    --charcoal: #1f2421;
+    --muted: #66706a;
+    --border: #dfe4e0;
+    --red: #b84a4a;
+    --amber: #b87a2a;
+    --green: #2f7a4c;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--charcoal); min-height: 100vh; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--charcoal); }
+  .hidden { display: none !important; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: 0.15s; }
+  button:active { transform: scale(0.98); }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 14px; background: #fff; color: var(--charcoal);
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sage-dark); }
 
-  /* Login Overlay */
-  .login-wrap { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
-  .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px 24px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); text-align: center; }
-  .login-logo { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; color: var(--charcoal); }
-  .login-sub { font-size: 12px; color: var(--muted); margin: 4px 0 22px; }
-  .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-  .role-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--beige); font-weight: 600; font-size: 13px; cursor: pointer; color: var(--charcoal); }
-  .role-btn.active { background: var(--olive); color: #fff; border-color: var(--olive); }
-  .inp { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; outline: none; background: #fff; color: var(--charcoal); }
-  .inp:focus { border-color: var(--olive); }
-  .btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--charcoal); }
-  .btn:hover { background: var(--sage); }
-  .btn-primary { background: var(--olive); color: #fff; border-color: var(--olive); }
-  .btn-primary:hover { background: var(--olive-dark); }
-  .btn-danger { color: var(--red); border-color: #E8CACA; }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  /* Login */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: linear-gradient(135deg, #e6ede7 0%, #f5efe6 100%);
+  }
+  .login-box {
+    background: #fff; padding: 32px 26px; border-radius: 20px; width: 100%; max-width: 400px;
+    box-shadow: 0 12px 32px rgba(31,36,33,0.08); text-align: center;
+  }
+  .brand-badge {
+    display: inline-block; background: var(--sage); color: var(--sage-dark);
+    padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
+  }
+  .login-box h1 { margin: 12px 0 4px; font-size: 26px; color: var(--charcoal); }
+  .login-box p { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+  .field-grp { text-align: left; margin-bottom: 14px; }
+  .field-grp label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+  .btn-primary { background: var(--sage-dark); color: #fff; padding: 12px 18px; width: 100%; font-size: 15px; }
+  .btn-primary:hover { background: #3f5747; }
 
-  /* Header & Nav */
-  .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 50; }
-  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.03em; }
-  .brand p { font-size: 11px; color: var(--muted); }
-  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .badge-role { background: var(--sage-pill); color: var(--olive-dark); font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+  /* Topbar */
+  header {
+    background: #fff; border-bottom: 1px solid var(--border); padding: 14px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand-title { display: flex; align-items: center; gap: 10px; }
+  .brand-title h2 { margin: 0; font-size: 19px; }
+  .role-pill { background: var(--sage); color: var(--sage-dark); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .sync-status { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 9px; background: var(--sage); color: var(--sage-dark); }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--charcoal); }
+  .btn-dark { background: var(--charcoal); color: #fff; }
 
-  .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  /* Main Container */
+  .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
 
-  /* KPI Cards */
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab-btn { padding: 9px 16px; background: #fff; border: 1px solid var(--border); color: var(--muted); border-radius: 10px; font-size: 13px; }
+  .tab-btn.active { background: var(--sage-dark); color: #fff; border-color: var(--sage-dark); }
+
+  /* KPI Grid */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
-  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
-  .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .kpi { background: #fff; padding: 16px; border-radius: 14px; border: 1px solid var(--border); }
+  .kpi span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+  .kpi strong { font-size: 20px; }
+  .kpi.due strong { color: var(--red); }
+  .kpi.profit strong { color: var(--green); }
 
-  /* Tabs & Filters */
-  .nav-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
-  .tabs { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
-  .tab { padding: 7px 14px; border-radius: 9px; border: none; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
-  .tab.active { background: var(--olive); color: #fff; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Toolbar */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+  .toolbar input { max-width: 260px; }
+  .toolbar select { max-width: 190px; }
 
-  /* Orders Table */
-  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 860px; }
-  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 14px; background: var(--beige); border-bottom: 1px solid var(--border); }
-  td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
-  tr:last-child td { border-bottom: none; }
-  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--sage); color: var(--olive-dark); }
-  .pill.not-started { background: #F0EFEA; color: #666; }
-  .pill.progress { background: #FDF3E1; color: #9A6318; }
-  .pill.delivered { background: #E3F1E8; color: #246B3B; }
-  .thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; }
-  .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
+  /* Order Cards */
+  .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .order-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .oc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .oc-id { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .oc-client { font-size: 16px; font-weight: 700; margin: 2px 0; }
+  .oc-outfit { font-size: 13px; color: var(--muted); }
+  .status-badge { font-size: 11px; padding: 4px 10px; border-radius: 99px; font-weight: 700; background: var(--beige); color: #7a5c32; white-space: nowrap; }
+  .status-badge.Ready, .status-badge.Delivered { background: var(--sage); color: var(--sage-dark); }
+  .thumbs-row { display: flex; gap: 8px; }
+  .thumb-mini { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; }
+  .fin-box { background: #fafbfa; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .fin-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .fin-row:last-child { margin-bottom: 0; }
+  .oc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .oc-actions button { flex: 1; min-width: 72px; padding: 8px 8px; font-size: 12px; }
 
-  /* Calendar View */
-  .cal-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  /* Calendar */
+  .cal-wrap { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
   .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .cal-day-name { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 6px 0; }
-  .cal-cell { min-height: 78px; border: 1px solid var(--border); border-radius: 10px; padding: 6px; background: var(--beige); font-size: 12px; }
-  .cal-cell.today { border: 2px solid var(--olive); background: var(--sage); }
-  .cal-tag { display: block; margin-top: 4px; padding: 2px 5px; border-radius: 5px; font-size: 10.5px; font-weight: 600; background: var(--olive); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-  .cal-tag.overdue { background: var(--red); }
+  .cal-day-lbl { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 6px; }
+  .cal-cell {
+    min-height: 74px; border: 1px solid var(--border); border-radius: 10px; padding: 6px;
+    font-size: 12px; background: #fff;
+  }
+  .cal-cell.has-due { background: var(--sage); border-color: var(--sage-dark); }
+  .cal-cell.overdue { background: #fdecec; border-color: #e0a8a8; }
+  .cal-pill {
+    display: block; margin-top: 4px; font-size: 10px; background: #fff; padding: 2px 5px;
+    border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+  }
 
   /* Modals */
-  .modal { position: fixed; inset: 0; background: rgba(25,28,24,0.45); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 200; overflow-y: auto; }
-  .modal.open { display: flex; }
-  .modal-box { background: var(--card); border-radius: 18px; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; padding: 22px; border: 1px solid var(--border); }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
-  .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-  .section-box { background: var(--beige); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--olive-dark); margin-bottom: 10px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(20,25,22,0.55); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+  }
+  .modal {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 680px; max-height: 92vh;
+    overflow-y: auto; padding: 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.2);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .modal-head h3 { margin: 0; font-size: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+  .sec-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sage-dark); margin: 16px 0 8px; }
 
-  /* Measurement Editor Grid */
+  /* Measurement Modal */
   .meas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .meas-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .meas-item span { font-size: 12px; font-weight: 500; }
-  .meas-inp { width: 76px; border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; font-size: 12.5px; text-align: right; }
-  .rte-bar { display: flex; gap: 6px; margin-bottom: 6px; }
-  .rte-box { min-height: 80px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 13px; outline: none; }
+  .meas-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .meas-item label { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .meas-in-wrap { display: flex; align-items: center; gap: 4px; }
+  .meas-in-wrap input { border: none; padding: 4px 2px; font-weight: 700; font-size: 14px; background: transparent; }
+  .meas-in-wrap span { font-size: 11px; color: var(--muted); }
+  .rich-bar { display: flex; gap: 6px; margin-bottom: 6px; }
+  .rich-bar button { padding: 5px 10px; font-size: 12px; background: var(--sage); color: var(--sage-dark); }
+  .rich-editor {
+    min-height: 85px; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    font-size: 13px; background: #fff;
+  }
+  .rich-editor:empty:before { content: "Enter your notes"; color: #9aa39e; }
 
-  /* Compact Single-Page Sage Invoice */
-  .inv-paper { max-width: 440px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
-  .inv-brand { display: flex; justify-content: space-between; border-bottom: 1.5px dotted var(--dotted); padding-bottom: 10px; margin-bottom: 10px; }
-  .inv-cust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .inv-pill { background: var(--sage-pill); padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 12.5px; }
-  .inv-timeline { border-left: 1.5px solid #DCE3D8; padding-left: 14px; margin-left: 10px; position: relative; }
-  .inv-dot { position: absolute; left: -5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--olive); }
-  .inv-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
-  .inv-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
-  .inv-dotted { border: none; border-top: 1.5px dotted var(--dotted); margin: 8px 0; }
-  .inv-photos { display: flex; gap: 12px; margin: 6px 0 4px; }
-  .inv-photo-item { display: flex; flex-direction: column; align-items: center; }
-  .inv-photo-box { width: 68px; height: 68px; border-radius: 8px; border: 1px solid var(--border); background: var(--beige); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); }
-  .inv-photo-box img { width: 100%; height: 100%; object-fit: cover; }
-  .inv-upi { background: var(--sage); border: 1px solid #DCE6D8; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+  /* Invoice Modal & Single-Page A4 Print */
+  .inv-paper {
+    background: #fff; max-width: 540px; margin: 0 auto; padding: 18px; border: 1px solid var(--border); border-radius: 14px;
+  }
+  .inv-brand { text-align: center; border-bottom: 1px dotted #bfc7c1; padding-bottom: 10px; margin-bottom: 12px; }
+  .inv-brand h2 { margin: 0; font-size: 20px; letter-spacing: 1px; color: var(--charcoal); }
+  .inv-brand p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+  .inv-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cust-pill { background: var(--sage); color: var(--charcoal); padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .timeline-box { border-left: 2px solid var(--olive); margin-left: 10px; padding-left: 14px; margin-bottom: 12px; }
+  .outfit-row { display: flex; justify-content: space-between; align-items: center; }
+  .deliv-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--beige); color: #5c492e; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; margin-top: 4px; }
+  .breakup-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .inv-sec-title { font-size: 11px; font-weight: 700; color: var(--olive); letter-spacing: 0.6px; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .b-line { display: flex; justify-content: space-between; font-size: 12.5px; padding: 3px 0; }
+  .dotted-hr { border: none; border-top: 1px dotted #b8c0ba; margin: 8px 0; }
+  .pattern-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .pat-box { text-align: center; }
+  .pat-box img { width: 66px; height: 66px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: block; }
+  .pat-box span { font-size: 10px; color: var(--muted); }
+  .sum-line { display: flex; justify-content: space-between; font-size: 12.5px; padding: 2px 0; }
+  .bal-red { color: var(--red); font-weight: 700; font-size: 14px; }
+  .upi-box {
+    background: var(--sage); border-radius: 12px; padding: 10px 12px; margin: 10px 0;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .btn-copy-upi { background: #fff; border: 1px solid var(--sage-dark); color: var(--sage-dark); padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+  .terms-box { font-size: 10.5px; color: var(--muted); }
+  .terms-box ul { margin: 4px 0 0; padding-left: 16px; }
+  .terms-box li { margin-bottom: 2px; }
 
-  .hidden { display: none !important; }
-
-  @page { size: A4; margin: 8mm; }
   @media print {
-    html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+    @page { size: A4 portrait; margin: 8mm; }
     body * { visibility: hidden; }
-    #invoiceModal, #invoiceModal * { visibility: visible; }
-    #invoiceModal { position: fixed !important; inset: 0 !important; background: #fff !important; padding: 0 !important; display: block !important; overflow: visible !important; }
-    #invoiceModal .modal-box { max-width: 100% !important; max-height: none !important; overflow: visible !important; border: none !important; padding: 0 !important; box-shadow: none !important; }
-    .inv-paper { max-width: 100% !important; border: 1px solid #E2E5DF !important; padding: 14px 18px !important; page-break-inside: avoid; break-inside: avoid; }
+    #invPrintArea, #invPrintArea * { visibility: visible; }
+    #invPrintArea {
+      position: fixed; left: 0; top: 0; width: 100%; max-width: 100%;
+      border: none; padding: 0; margin: 0; box-shadow: none;
+    }
     .no-print { display: none !important; }
   }
 </style>
@@ -135,244 +201,287 @@
 <body>
 
 <!-- LOGIN SCREEN -->
-<div class="login-wrap" id="loginScreen">
+<div id="loginScreen">
   <div class="login-box">
-    <div class="login-logo">NALMEYA UDUGE</div>
-    <div class="login-sub">Bengaluru 560049 &bull; Boutique Management Portal</div>
-    <div class="role-tabs">
-      <button class="role-btn active" id="roleKavana" onclick="selectRole('Kavana')">Kavana (Owner)</button>
-      <button class="role-btn" id="roleAccountant" onclick="selectRole('Accountant')">Accountant</button>
+    <span class="brand-badge">BESPOKE STUDIO PORTAL</span>
+    <h1>Nalmeya Uduge</h1>
+    <p>Bengaluru • Cloud-Synced Order & Margin Ledger</p>
+    <div class="field-grp">
+      <label>Select User Role</label>
+      <select id="loginRole">
+        <option value="Kavana">Kavana (Owner — Full Access)</option>
+        <option value="Accountant">Accountant (Staff — Order & Billing Access)</option>
+      </select>
     </div>
-    <input type="password" class="inp" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()">
-    <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="doLogin()">Unlock Portal</button>
-    <p id="loginErr" style="color:var(--red); font-size:12px; margin-top:8px;"></p>
+    <div class="field-grp">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter') handleLogin()" />
+    </div>
+    <button class="btn-primary" onclick="handleLogin()">Unlock Portal</button>
+    <p id="loginErr" style="color:var(--red); margin-top:10px; font-size:12px;"></p>
   </div>
 </div>
 
 <!-- MAIN APP -->
 <div id="appScreen" class="hidden">
-  <header class="topbar">
-    <div class="brand">
-      <h1>NALMEYA UDUGE</h1>
-      <p>Ph: +91 91802 38179 &bull; Bengaluru 560049, Karnataka &bull; No GSTIN</p>
+  <header>
+    <div class="brand-title">
+      <h2>Nalmeya Uduge</h2>
+      <span class="role-pill" id="activeRoleBadge">Kavana</span>
+      <span class="sync-status" id="syncStatus">● Connecting...</span>
     </div>
     <div class="top-actions">
-      <span class="badge-role" id="activeRoleBadge">Kavana</span>
-      <span id="syncStatus" style="font-size:11.5px; color:var(--muted);">Synced</span>
-      <button class="btn btn-sm" onclick="fetchCloudData()">&#8635; Sync</button>
-      <button class="btn btn-sm owner-only" onclick="exportCSV()">&#11015; Export CSV</button>
-      <button class="btn btn-sm owner-only" onclick="openPassModal()">&#128273; Passwords</button>
-      <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ New Order</button>
-      <button class="btn btn-sm" onclick="logout()">Lock</button>
+      <button class="btn-sm btn-outline" onclick="syncFromCloud(true)">↻ Sync</button>
+      <button class="btn-sm btn-outline owner-only" onclick="openPassModal()">🔑 Passwords</button>
+      <button class="btn-sm btn-outline owner-only" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn-sm btn-dark" onclick="openOrderModal()">+ New Order</button>
+      <button class="btn-sm btn-outline" onclick="logout()">Lock</button>
     </div>
   </header>
 
-  <main class="container">
-    <!-- KPI SUMMARY -->
+  <div class="container">
+    <!-- KPIs -->
     <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-label">Total Orders</div><div class="kpi-val" id="kpiOrders">0</div></div>
-      <div class="kpi"><div class="kpi-label">Total Billed</div><div class="kpi-val" id="kpiBilled">₹0</div></div>
-      <div class="kpi"><div class="kpi-label">Amount Received</div><div class="kpi-val" id="kpiReceived" style="color:var(--olive);">₹0</div></div>
-      <div class="kpi"><div class="kpi-label">Outstanding Due</div><div class="kpi-val" id="kpiDue" style="color:var(--red);">₹0</div></div>
-      <div class="kpi owner-only"><div class="kpi-label">Making Cost</div><div class="kpi-val" id="kpiCost">₹0</div></div>
-      <div class="kpi owner-only"><div class="kpi-label">Net Profit &amp; Margin</div><div class="kpi-val" id="kpiProfit" style="color:var(--olive-dark);">₹0 (0%)</div></div>
+      <div class="kpi"><span>Total Orders</span><strong id="kpiCount">0</strong></div>
+      <div class="kpi"><span>Total Billed (₹)</span><strong id="kpiBilled">₹0</strong></div>
+      <div class="kpi"><span>Amount Received (₹)</span><strong id="kpiReceived">₹0</strong></div>
+      <div class="kpi due"><span>Outstanding Due (₹)</span><strong id="kpiDue">₹0</strong></div>
+      <div class="kpi owner-only"><span>Making Cost (₹)</span><strong id="kpiCost">₹0</strong></div>
+      <div class="kpi profit owner-only"><span>Net Profit & Margin</span><strong id="kpiProfit">₹0 (0%)</strong></div>
     </div>
 
-    <!-- NAVIGATION & FILTERS -->
-    <div class="nav-bar">
-      <div class="tabs">
-        <button class="tab active" id="tabOrders" onclick="switchView('orders')">Orders Ledger</button>
-        <button class="tab" id="tabCalendar" onclick="switchView('calendar')">Delivery Calendar</button>
-      </div>
-      <div class="filters" id="filterBar">
-        <input type="text" class="inp" style="width:200px;" id="searchInp" placeholder="Search client, ID, outfit..." oninput="renderOrders()">
-        <select class="inp" style="width:155px;" id="statusFilter" onchange="renderOrders()">
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabOrdersBtn" onclick="switchTab('orders')">📋 Client Orders</button>
+      <button class="tab-btn" id="tabCalBtn" onclick="switchTab('calendar')">📅 Delivery Calendar & Reminders</button>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div id="ordersView">
+      <div class="toolbar">
+        <input type="text" id="searchBox" placeholder="Search client, phone, outfit, ID..." oninput="renderOrders()" />
+        <select id="statusFilter" onchange="renderOrders()">
           <option value="ALL">All Statuses</option>
           <option value="Not Started">Not Started</option>
           <option value="In Progress">In Progress</option>
           <option value="Trial / Fitting">Trial / Fitting</option>
-          <option value="Ready">Ready</option>
+          <option value="Ready for Delivery">Ready for Delivery</option>
           <option value="Delivered">Delivered</option>
         </select>
       </div>
-    </div>
-
-    <!-- ORDERS VIEW -->
-    <div id="ordersView" class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Order / Date</th>
-            <th>Client</th>
-            <th>Outfit &amp; Photos</th>
-            <th>Status</th>
-            <th class="owner-only">Making Cost</th>
-            <th>Billed / Paid</th>
-            <th>Balance</th>
-            <th class="owner-only">Margin</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="ordersBody"></tbody>
-      </table>
+      <div class="orders-grid" id="ordersGrid"></div>
     </div>
 
     <!-- CALENDAR VIEW -->
-    <div id="calendarView" class="cal-card hidden">
-      <div class="cal-head">
-        <button class="btn btn-sm" onclick="changeMonth(-1)">&larr; Prev</button>
-        <h3 id="calMonthTitle" style="font-size:16px;">Month Year</h3>
-        <button class="btn btn-sm" onclick="changeMonth(1)">Next &rarr;</button>
+    <div id="calendarView" class="hidden">
+      <div id="dueAlerts" style="margin-bottom:14px;"></div>
+      <div class="cal-wrap">
+        <div class="cal-head">
+          <button class="btn-sm btn-outline" onclick="changeMonth(-1)">← Prev</button>
+          <strong id="calMonthTitle" style="font-size:16px;"></strong>
+          <button class="btn-sm btn-outline" onclick="changeMonth(1)">Next →</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
     </div>
-  </main>
+  </div>
 </div>
 
 <!-- ADD / EDIT ORDER MODAL -->
-<div class="modal" id="orderModal">
-  <div class="modal-box">
+<div id="orderModal" class="modal-bg hidden">
+  <div class="modal">
     <div class="modal-head">
-      <h3 id="orderModalTitle">New Client Order</h3>
-      <button class="btn btn-sm" onclick="closeModal('orderModal')">&times;</button>
+      <h3 id="orderModalTitle">New Boutique Order</h3>
+      <button class="btn-sm btn-outline" onclick="closeModal('orderModal')">✕</button>
     </div>
-    <input type="hidden" id="ordId">
-    <div class="form-grid">
-      <div class="field"><label>Invoice / Order Ref</label><input type="text" class="inp" id="ordRef" placeholder="NU/26-27/001"></div>
-      <div class="field"><label>Client Name *</label><input type="text" class="inp" id="ordClient" placeholder="e.g. Akshitha"></div>
-      <div class="field"><label>Client Phone</label><input type="text" class="inp" id="ordPhone" placeholder="10-digit mobile"></div>
-      <div class="field"><label>Outfit Description *</label><input type="text" class="inp" id="ordOutfit" placeholder="e.g. Bridal Lehanga"></div>
-      <div class="field"><label>Delivery Date</label><input type="date" class="inp" id="ordDate"></div>
-      <div class="field"><label>Production Status</label>
-        <select class="inp" id="ordStatus">
+    <input type="hidden" id="fId" />
+    <div class="grid-2">
+      <div class="field-grp"><label>Client Name *</label><input type="text" id="fClient" placeholder="e.g., Ananya Rao" /></div>
+      <div class="field-grp"><label>Phone / WhatsApp</label><input type="tel" id="fPhone" placeholder="e.g., 9876543210" /></div>
+      <div class="field-grp"><label>Outfit Description *</label><input type="text" id="fOutfit" placeholder="e.g., Bridal Silk Lehenga" /></div>
+      <div class="field-grp"><label>Delivery Date</label><input type="date" id="fDate" /></div>
+      <div class="field-grp">
+        <label>Production Status</label>
+        <select id="fStatus">
           <option value="Not Started">Not Started</option>
           <option value="In Progress">In Progress</option>
           <option value="Trial / Fitting">Trial / Fitting</option>
-          <option value="Ready">Ready</option>
+          <option value="Ready for Delivery">Ready for Delivery</option>
           <option value="Delivered">Delivered</option>
         </select>
       </div>
-    </div>
-
-    <!-- Reference Images -->
-    <div class="section-box">
-      <div class="section-title">Pattern / Design &amp; Fabric Photos (Max 2)</div>
-      <div class="form-grid" style="margin-bottom:0;">
-        <div class="field">
-          <label>Design Photo 1 (Camera / Gallery)</label>
-          <input type="file" accept="image/*" class="inp" onchange="handleImgUpload(event, 1)">
-          <img id="prevImg1" class="thumb hidden" style="margin-top:6px; width:56px; height:56px;">
-        </div>
-        <div class="field">
-          <label>Design Photo 2 (Camera / Gallery)</label>
-          <input type="file" accept="image/*" class="inp" onchange="handleImgUpload(event, 2)">
-          <img id="prevImg2" class="thumb hidden" style="margin-top:6px; width:56px; height:56px;">
-        </div>
+      <div class="field-grp" style="display:flex; align-items:flex-end;">
+        <button type="button" class="btn-sm" style="width:100%; padding:11px;" onclick="openMeasModal()">📏 Edit Measurements (<span id="measCountBadge">0</span>)</button>
       </div>
     </div>
 
-    <!-- Internal Making Costs -->
-    <div class="section-box">
-      <div class="section-title">Internal Making Costs (₹)</div>
-      <div class="form-grid" style="margin-bottom:0;">
-        <div class="field"><label>Fabric &amp; Lining</label><input type="number" class="inp" id="costFabric" value="0"></div>
-        <div class="field"><label>Embroidery / Karigari</label><input type="number" class="inp" id="costEmbroidery" value="0"></div>
-        <div class="field"><label>Stitching / Master</label><input type="number" class="inp" id="costStitching" value="0"></div>
-        <div class="field"><label>Trims &amp; Other</label><input type="number" class="inp" id="costOther" value="0"></div>
+    <div class="sec-lbl">Pattern & Fabric Reference Photos (Auto-Compressed)</div>
+    <div class="grid-2">
+      <div class="field-grp">
+        <label>Design Photo 1</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(event, 1)" />
+        <img id="prevImg1" class="thumb-mini hidden" style="margin-top:6px; width:74px; height:74px;" />
+      </div>
+      <div class="field-grp">
+        <label>Design / Fabric Photo 2</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(event, 2)" />
+        <img id="prevImg2" class="thumb-mini hidden" style="margin-top:6px; width:74px; height:74px;" />
       </div>
     </div>
 
-    <!-- Client Billing & Breakup -->
-    <div class="section-box">
-      <div class="section-title">Client Billing &amp; Invoice Breakup (₹)</div>
-      <div class="form-grid">
-        <div class="field"><label>Stitching Charge (Bill)</label><input type="number" class="inp" id="billStitch" value="0" oninput="calcBillTotal()"></div>
-        <div class="field"><label>Embroidery / Work (Bill)</label><input type="number" class="inp" id="billWork" value="0" oninput="calcBillTotal()"></div>
-        <div class="field"><label>Fabric / Finishing (Bill)</label><input type="number" class="inp" id="billMaterial" value="0" oninput="calcBillTotal()"></div>
-        <div class="field"><label>GST %</label>
-          <select class="inp" id="ordGst" onchange="calcBillTotal()">
-            <option value="0">0% (No GST)</option>
-            <option value="5">5%</option>
-            <option value="12">12%</option>
-            <option value="18">18%</option>
-          </select>
-        </div>
-        <div class="field"><label>Total Client Quote (₹)</label><input type="number" class="inp" id="ordQuote" value="0"></div>
-        <div class="field"><label>Amount Received (₹)</label><input type="number" class="inp" id="ordPaid" value="0"></div>
-      </div>
-      <div class="field"><label>Private Internal Notes (Hidden from Customer Invoice)</label><input type="text" class="inp" id="ordNotes" placeholder="Private studio remarks..."></div>
+    <div class="sec-lbl">Internal Making Costs (₹)</div>
+    <div class="grid-2">
+      <div class="field-grp"><label>Fabric & Lining (₹)</label><input type="number" id="fCostFab" value="0" oninput="recalcOrderModal()" /></div>
+      <div class="field-grp"><label>Embroidery / Karigari (₹)</label><input type="number" id="fCostEmb" value="0" oninput="recalcOrderModal()" /></div>
+      <div class="field-grp"><label>Master & Tailoring (₹)</label><input type="number" id="fCostSti" value="0" oninput="recalcOrderModal()" /></div>
+      <div class="field-grp"><label>Trims, Dyeing & Other (₹)</label><input type="number" id="fCostOth" value="0" oninput="recalcOrderModal()" /></div>
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <button class="btn" onclick="openMeasModal()">&#128207; Edit Measurements</button>
-      <div style="display:flex; gap:8px;">
-        <button class="btn" onclick="closeModal('orderModal')">Cancel</button>
-        <button class="btn btn-primary" onclick="saveOrder()">Save Order</button>
+    <div class="sec-lbl">Client Billing & Recovery (₹)</div>
+    <div class="grid-2">
+      <div class="field-grp"><label>Base Outfit Price (₹)</label><input type="number" id="fBaseQuote" value="0" oninput="recalcOrderModal()" /></div>
+      <div class="field-grp">
+        <label>GST Rate (%)</label>
+        <select id="fGst" onchange="recalcOrderModal()">
+          <option value="0">0% (No GSTIN)</option>
+          <option value="5">5% GST</option>
+          <option value="12">12% GST</option>
+          <option value="18">18% GST</option>
+        </select>
       </div>
+      <div class="field-grp"><label>Total Client Quote (₹)</label><input type="number" id="fTotalQuote" readonly style="background:#f3f5f4; font-weight:700;" /></div>
+      <div class="field-grp"><label>Amount Received (₹)</label><input type="number" id="fReceived" value="0" oninput="recalcOrderModal()" /></div>
+    </div>
+
+    <div class="field-grp">
+      <label>Private Internal Notes (Hidden from Customer Invoice)</label>
+      <textarea id="fNotes" rows="2" placeholder="Internal reminders, vendor details, etc."></textarea>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button class="btn-primary" id="saveOrderBtn" onclick="saveOrder()">Save Order to Cloud</button>
     </div>
   </div>
 </div>
 
 <!-- EDIT MEASUREMENT MODAL -->
-<div class="modal" id="measModal">
-  <div class="modal-box" style="max-width:560px; background:var(--bg);">
-    <div class="modal-head" style="background:#fff; margin:-22px -22px 16px; padding:16px 20px; border-radius:18px 18px 0 0;">
-      <h3 style="font-size:16px;">Edit Measurement</h3>
+<div id="measModal" class="modal-bg hidden" style="z-index:60;">
+  <div class="modal" style="max-width:560px; background:#f6f7f5;">
+    <div class="modal-head">
+      <h3>Edit Measurement</h3>
       <div style="display:flex; gap:6px;">
-        <button class="btn btn-sm" onclick="toggleSlipCustomise()">&#9998; Customise Slip</button>
-        <button class="btn btn-sm" style="background:#E6F4EA; color:#1E7E34;" onclick="shareMeasWhatsApp()">WhatsApp</button>
-        <button class="btn btn-sm" onclick="closeModal('measModal')">&times;</button>
+        <button class="btn-sm" onclick="shareMeasWhatsApp()">WhatsApp</button>
+        <button class="btn-sm btn-outline" onclick="toggleCustomiseSlip()">✎ Customise Slip</button>
+        <button class="btn-sm btn-outline" onclick="closeModal('measModal')">✕</button>
       </div>
     </div>
 
-    <div id="customiseBanner" class="section-box hidden" style="background:#fff;">
-      <div class="section-title">Tap fields below to hide/show on slip</div>
-      <div id="customiseToggles" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    <div id="customSlipPanel" class="hidden" style="background:#fff; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:12px;">
+      <strong style="font-size:12px; display:block; margin-bottom:8px;">Check fields to display on slip:</strong>
+      <div id="customSlipCheckboxes" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px;"></div>
     </div>
 
-    <div class="section-title">Upper Body (Inches)</div>
-    <div class="meas-grid" id="upperMeasGrid" style="margin-bottom:16px;"></div>
+    <div class="sec-lbl">Upper Body Measurements (Inches)</div>
+    <div class="meas-grid" id="upperMeasGrid"></div>
 
-    <div class="section-title">Lower Body (Inches)</div>
-    <div class="meas-grid" id="lowerMeasGrid" style="margin-bottom:16px;"></div>
+    <div class="sec-lbl">Lower Body Measurements (Inches)</div>
+    <div class="meas-grid" id="lowerMeasGrid"></div>
 
-    <div class="section-title">Tailoring Notes (Private)</div>
-    <div class="rte-bar">
-      <button type="button" class="btn btn-sm" onclick="document.execCommand('bold')"><b>B</b></button>
-      <button type="button" class="btn btn-sm" onclick="document.execCommand('underline')"><u>U</u></button>
-      <button type="button" class="btn btn-sm" onclick="document.execCommand('insertUnorderedList')">&bull; List</button>
-      <button type="button" class="btn btn-sm" onclick="document.execCommand('insertOrderedList')">1. List</button>
+    <div class="sec-lbl">Tailoring Notes</div>
+    <div class="rich-bar">
+      <button type="button" onclick="fmtNote('bold')"><b>B</b></button>
+      <button type="button" onclick="fmtNote('underline')"><u>U</u></button>
+      <button type="button" onclick="fmtNote('insertUnorderedList')">• List</button>
+      <button type="button" onclick="fmtNote('insertOrderedList')">1. List</button>
     </div>
-    <div class="rte-box" id="measNotesBox" contenteditable="true" data-placeholder="Enter your notes"></div>
+    <div id="measNotesEditor" class="rich-editor" contenteditable="true"></div>
 
-    <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn btn-primary" onclick="saveMeasToOrder()">Done &amp; Attach</button>
-    </div>
+    <button class="btn-primary" style="margin-top:14px;" onclick="saveMeasurements()">Done & Attach Measurements</button>
   </div>
 </div>
 
-<!-- COMPACT SINGLE-PAGE SAGE INVOICE MODAL -->
-<div class="modal" id="invoiceModal">
-  <div class="modal-box" style="max-width:480px; background:var(--bg);">
+<!-- INVOICE MODAL -->
+<div id="invoiceModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:600px;">
     <div class="modal-head no-print">
-      <h3>Client Invoice Preview</h3>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-sm" onclick="shareInvoiceWhatsApp()">WhatsApp</button>
-        <button class="btn btn-primary btn-sm" onclick="window.print()">Print / PDF</button>
-        <button class="btn btn-sm" onclick="closeModal('invoiceModal')">&times;</button>
+      <h3>Customer Order Invoice</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-sm" onclick="window.print()">🖨 Print / Save 1-Page PDF</button>
+        <button class="btn-sm btn-outline" onclick="closeModal('invoiceModal')">✕</button>
       </div>
     </div>
-    <div class="inv-paper" id="invoiceContent"></div>
+
+    <div id="invPrintArea" class="inv-paper">
+      <div class="inv-brand">
+        <h2>NALMEYA UDUGE</h2>
+        <p>No GSTIN • +91 91802 38179 • Bengaluru 560049, Karnataka, India</p>
+      </div>
+
+      <div class="inv-top-row">
+        <div class="cust-pill">📏 <span id="invClientName">Client Name</span></div>
+        <div style="text-align:right;">
+          <div style="font-size:11px; color:var(--muted);" id="invMeta">INV #NU-001 • Date</div>
+          <strong style="font-size:16px;" id="invHeaderTotal">₹0</strong>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <div class="outfit-row">
+          <strong style="font-size:14px;" id="invOutfitName">Outfit</strong>
+          <strong style="font-size:14px;" id="invOutfitPrice">₹0</strong>
+        </div>
+        <div class="deliv-pill">🚚 <span id="invDeliveryText">Delivery: TBD</span></div>
+      </div>
+
+      <div class="breakup-card">
+        <div class="inv-sec-title">₹ COST BREAKUP</div>
+        <div id="invBreakupLines"></div>
+        <hr class="dotted-hr" />
+        <div class="b-line"><strong>Outfit Total</strong><strong id="invBreakupTotal">₹0</strong></div>
+      </div>
+
+      <div id="invPatternSec">
+        <div class="inv-sec-title">📐 PATTERN / DESIGN REFERENCE</div>
+        <div class="pattern-row" id="invPatternImgs"></div>
+      </div>
+
+      <hr class="dotted-hr" />
+      <div class="sum-line"><span>Subtotal</span><span id="invSub">₹0</span></div>
+      <div class="sum-line"><span>GST</span><span id="invGstAmt">₹0</span></div>
+      <div class="sum-line"><strong>Total (1 Outfit)</strong><strong id="invGrand">₹0</strong></div>
+      <div class="sum-line"><span>Paid Amount</span><span id="invPaid">₹0</span></div>
+      <div class="sum-line bal-red"><span>Balance Amount</span><span id="invBal">₹0</span></div>
+      <hr class="dotted-hr" />
+
+      <div class="upi-box">
+        <div>
+          <div style="font-size:10px; font-weight:700; color:var(--sage-dark); text-transform:uppercase;">UPI Payment Details</div>
+          <strong style="font-size:13px;" id="upiIdText">9535216004@ybl</strong>
+        </div>
+        <button class="btn-copy-upi no-print" onclick="copyUPI()">Copy UPI ID</button>
+      </div>
+
+      <div class="terms-box">
+        <div style="font-weight:700; letter-spacing:0.5px;">TERMS & CONDITIONS</div>
+        <ul>
+          <li>50% advance payment is required to confirm the order and initiate stitching/embroidery work.</li>
+          <li>Balance payment must be cleared in full prior to dispatch or final pickup of the garment.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- PASSWORDS MODAL -->
-<div class="modal" id="passModal">
-  <div class="modal-box" style="max-width:380px;">
-    <div class="modal-head"><h3>Cloud Passwords</h3><button class="btn btn-sm" onclick="closeModal('passModal')">&times;</button></div>
-    <div class="field" style="margin-bottom:12px;"><label>Kavana (Owner) Password</label><input type="text" class="inp" id="newKavanaPass"></div>
-    <div class="field" style="margin-bottom:16px;"><label>Accountant Password</label><input type="text" class="inp" id="newAccPass"></div>
-    <button class="btn btn-primary" style="width:100%;" onclick="saveCloudPasswords()">Save Across All Devices</button>
+<!-- PASSWORD MODAL -->
+<div id="passModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <h3>Cloud Password Settings</h3>
+      <button class="btn-sm btn-outline" onclick="closeModal('passModal')">✕</button>
+    </div>
+    <div class="field-grp"><label>Kavana (Owner) Password</label><input type="text" id="setKavanaPass" /></div>
+    <div class="field-grp"><label>Accountant Password</label><input type="text" id="setAccPass" /></div>
+    <button class="btn-primary" onclick="saveCloudPasswords()">Update Passwords Across All Devices</button>
   </div>
 </div>
 
@@ -382,457 +491,450 @@ const CLOUD_URL = "https://script.google.com/macros/s/AKfycbyWnXp8xVEmXdD4LMm9Lu
 const UPPER_FIELDS = [
   "Bust Point", "Waist Point", "Under Bust", "Front Length", "Back Length",
   "Chest Round", "Bust Round", "Waist Round", "Front Neck Deep", "Front Cross",
-  "Back Shoulder", "Back Cross", "Back Neck Deep", "Arm Hole", "Arm Round (Bicep)",
-  "Sleeve Length", "Sleeve Open", "Front Shoulder"
+  "Back Shoulder", "Back Cross", "Back Neck Deep", "Arm Hole",
+  "Arm Round (Bicep)", "Sleeve Length", "Sleeve Open", "Front Shoulder"
 ];
 const LOWER_FIELDS = [
   "Waist Round (Lower)", "Hip Round", "Bottom Full Length", "Thigh Round",
   "Slit Length", "Knee", "Crotch", "Pocket"
 ];
 
-let orders = JSON.parse(localStorage.getItem("nu_orders") || "[]");
-let settings = JSON.parse(localStorage.getItem("nu_settings") || '{"kavanaPass":"admin123","accountantPass":"staff123"}');
-let hiddenFields = JSON.parse(localStorage.getItem("nu_hidden_meas") || "[]");
-let selectedRole = "Kavana";
-let currentRole = sessionStorage.getItem("nu_role") || "";
-let currentImg1 = "", currentImg2 = "";
-let currentMeasObj = { values: {}, notes: "" };
+let orders = JSON.parse(localStorage.getItem('nu_orders') || '[]');
+let settings = JSON.parse(localStorage.getItem('nu_settings') || '{"kavanaPass":"admin123","accountantPass":"staff123"}');
+let currentUser = sessionStorage.getItem('nu_role') || '';
+let currentImg1 = '', currentImg2 = '';
+let tempMeas = { values: {}, hidden: [], notesHtml: '' };
 let calDate = new Date();
-let activeInvoiceOrder = null;
 
-function selectRole(role) {
-  selectedRole = role;
-  document.getElementById("roleKavana").classList.toggle("active", role === "Kavana");
-  document.getElementById("roleAccountant").classList.toggle("active", role === "Accountant");
+function fmtINR(n) {
+  return '₹' + (Number(n) || 0).toLocaleString('en-IN');
 }
 
-function doLogin() {
-  const pass = document.getElementById("loginPass").value;
-  const expected = selectedRole === "Kavana" ? settings.kavanaPass : settings.accountantPass;
-  if (pass === expected) {
-    currentRole = selectedRole;
-    sessionStorage.setItem("nu_role", currentRole);
+// AUTH
+function handleLogin() {
+  const role = document.getElementById('loginRole').value;
+  const pass = document.getElementById('loginPass').value.trim();
+  const validPass = role === 'Kavana' ? settings.kavanaPass : settings.accountantPass;
+  if (pass === validPass) {
+    currentUser = role;
+    sessionStorage.setItem('nu_role', role);
+    document.getElementById('loginErr').textContent = '';
     initApp();
   } else {
-    document.getElementById("loginErr").innerText = "Incorrect password for " + selectedRole;
+    document.getElementById('loginErr').textContent = 'Incorrect password. Please try again.';
   }
 }
 
 function logout() {
-  sessionStorage.removeItem("nu_role");
+  sessionStorage.removeItem('nu_role');
   location.reload();
 }
 
 function initApp() {
-  document.getElementById("loginScreen").classList.add("hidden");
-  document.getElementById("appScreen").classList.remove("hidden");
-  document.getElementById("activeRoleBadge").innerText = currentRole;
-  document.querySelectorAll(".owner-only").forEach(el => {
-    el.classList.toggle("hidden", currentRole !== "Kavana");
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('activeRoleBadge').textContent = currentUser;
+  document.querySelectorAll('.owner-only').forEach(el => {
+    el.classList.toggle('hidden', currentUser !== 'Kavana');
   });
   renderOrders();
-  fetchCloudData();
+  syncFromCloud(false);
 }
 
-async function fetchCloudData() {
-  document.getElementById("syncStatus").innerText = "Syncing...";
+if (currentUser) initApp();
+else syncFromCloud(false);
+
+// CLOUD SYNC (Form-Encoded POST for 100% Google Apps Script reliability)
+async function syncFromCloud(manual) {
+  const st = document.getElementById('syncStatus');
+  if (st) st.textContent = '● Syncing...';
   try {
-    const res = await fetch(CLOUD_URL);
+    const res = await fetch(CLOUD_URL + '?t=' + Date.now());
     const data = await res.json();
-    if (data.status === "ok") {
-      orders = data.orders || [];
-      if (data.settings) settings = data.settings;
-      localStorage.setItem("nu_orders", JSON.stringify(orders));
-      localStorage.setItem("nu_settings", JSON.stringify(settings));
+    if (data.status === 'ok') {
+      if (Array.isArray(data.orders)) {
+        orders = data.orders;
+        localStorage.setItem('nu_orders', JSON.stringify(orders));
+      }
+      if (data.settings) {
+        settings = data.settings;
+        localStorage.setItem('nu_settings', JSON.stringify(settings));
+      }
       renderOrders();
       renderCalendar();
-      document.getElementById("syncStatus").innerText = "Synced " + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      if (st) st.textContent = '● Synced (' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ')';
     }
   } catch (e) {
-    document.getElementById("syncStatus").innerText = "Offline mode";
+    if (st) st.textContent = '● Offline (Local Saved)';
+    if (manual) alert('Could not reach Google Sheet. Check internet connection.');
   }
 }
 
-async function postCloud(payload) {
-  document.getElementById("syncStatus").innerText = "Saving...";
-  try {
-    await fetch(CLOUD_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(payload)
-    });
-    setTimeout(fetchCloudData, 1200);
-  } catch (e) {
-    document.getElementById("syncStatus").innerText = "Saved locally";
-  }
+async function postToCloud(payloadObj) {
+  const st = document.getElementById('syncStatus');
+  if (st) st.textContent = '● Saving to Sheet...';
+  const body = new URLSearchParams();
+  body.append('payload', JSON.stringify(payloadObj));
+  const res = await fetch(CLOUD_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: body.toString()
+  });
+  const result = await res.json();
+  if (result.status !== 'ok') throw new Error(result.message || 'Save failed');
+  if (st) st.textContent = '● Saved & Synced';
 }
 
-function compressImage(file, callback) {
+// IMAGE COMPRESSION (Keeps images crisp & < 35KB for Google Sheets cell limits)
+function handleImageUpload(evt, slot) {
+  const file = evt.target.files[0];
+  if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      const canvas = document.createElement("canvas");
-      const maxW = 300;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      callback(canvas.toDataURL("image/jpeg", 0.65));
+      const canvas = document.createElement('canvas');
+      const maxDim = 420;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.65);
+      if (slot === 1) {
+        currentImg1 = compressed;
+        const p1 = document.getElementById('prevImg1');
+        p1.src = compressed; p1.classList.remove('hidden');
+      } else {
+        currentImg2 = compressed;
+        const p2 = document.getElementById('prevImg2');
+        p2.src = compressed; p2.classList.remove('hidden');
+      }
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-function handleImgUpload(e, slot) {
-  const file = e.target.files[0];
-  if (!file) return;
-  compressImage(file, (dataUrl) => {
-    if (slot === 1) {
-      currentImg1 = dataUrl;
-      const p = document.getElementById("prevImg1");
-      p.src = dataUrl; p.classList.remove("hidden");
-    } else {
-      currentImg2 = dataUrl;
-      const p = document.getElementById("prevImg2");
-      p.src = dataUrl; p.classList.remove("hidden");
-    }
-  });
+// ORDERS CRUD
+function openOrderModal(id) {
+  document.getElementById('orderModal').classList.remove('hidden');
+  if (!id) {
+    document.getElementById('orderModalTitle').textContent = 'New Boutique Order';
+    document.getElementById('fId').value = 'NU-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('fClient').value = '';
+    document.getElementById('fPhone').value = '';
+    document.getElementById('fOutfit').value = '';
+    document.getElementById('fDate').value = '';
+    document.getElementById('fStatus').value = 'Not Started';
+    document.getElementById('fCostFab').value = 0;
+    document.getElementById('fCostEmb').value = 0;
+    document.getElementById('fCostSti').value = 0;
+    document.getElementById('fCostOth').value = 0;
+    document.getElementById('fBaseQuote').value = 0;
+    document.getElementById('fGst').value = 0;
+    document.getElementById('fReceived').value = 0;
+    document.getElementById('fNotes').value = '';
+    currentImg1 = ''; currentImg2 = '';
+    document.getElementById('prevImg1').classList.add('hidden');
+    document.getElementById('prevImg2').classList.add('hidden');
+    tempMeas = { values: {}, hidden: [], notesHtml: '' };
+  } else {
+    const o = orders.find(x => String(x.id) === String(id));
+    if (!o) return;
+    document.getElementById('orderModalTitle').textContent = 'Edit Order • ' + o.id;
+    document.getElementById('fId').value = o.id;
+    document.getElementById('fClient').value = o.clientName || '';
+    document.getElementById('fPhone').value = o.clientPhone || '';
+    document.getElementById('fOutfit').value = o.outfitDesc || '';
+    document.getElementById('fDate').value = o.deliveryDate ? String(o.deliveryDate).slice(0,10) : '';
+    document.getElementById('fStatus').value = o.workStatus || 'Not Started';
+    document.getElementById('fCostFab').value = Number(o.costFabric) || 0;
+    document.getElementById('fCostEmb').value = Number(o.costEmbroidery) || 0;
+    document.getElementById('fCostSti').value = Number(o.costStitching) || 0;
+    document.getElementById('fCostOth').value = Number(o.costOther) || 0;
+    document.getElementById('fBaseQuote').value = Number(o.baseQuote) || Number(o.clientQuote) || 0;
+    document.getElementById('fGst').value = Number(o.gstRate) || 0;
+    document.getElementById('fReceived').value = Number(o.amountReceived) || 0;
+    document.getElementById('fNotes').value = o.notes || '';
+    currentImg1 = o.designImage1 || '';
+    currentImg2 = o.designImage2 || '';
+    const p1 = document.getElementById('prevImg1');
+    const p2 = document.getElementById('prevImg2');
+    if (currentImg1) { p1.src = currentImg1; p1.classList.remove('hidden'); } else p1.classList.add('hidden');
+    if (currentImg2) { p2.src = currentImg2; p2.classList.remove('hidden'); } else p2.classList.add('hidden');
+    try {
+      tempMeas = o.measurements ? (typeof o.measurements === 'string' ? JSON.parse(o.measurements) : o.measurements) : { values: {}, hidden: [], notesHtml: '' };
+      if (!tempMeas.values) tempMeas = { values: {}, hidden: [], notesHtml: '' };
+    } catch(e) { tempMeas = { values: {}, hidden: [], notesHtml: '' }; }
+  }
+  updateMeasCountBadge();
+  recalcOrderModal();
 }
 
-function calcBillTotal() {
-  const s = Number(document.getElementById("billStitch").value) || 0;
-  const w = Number(document.getElementById("billWork").value) || 0;
-  const m = Number(document.getElementById("billMaterial").value) || 0;
-  const gst = Number(document.getElementById("ordGst").value) || 0;
-  const base = s + w + m;
-  if (base > 0) {
-    document.getElementById("ordQuote").value = Math.round(base + (base * gst / 100));
+function recalcOrderModal() {
+  const base = Number(document.getElementById('fBaseQuote').value) || 0;
+  const gst = Number(document.getElementById('fGst').value) || 0;
+  const total = Math.round(base + (base * gst / 100));
+  document.getElementById('fTotalQuote').value = total;
+}
+
+async function saveOrder() {
+  const clientName = document.getElementById('fClient').value.trim();
+  const outfitDesc = document.getElementById('fOutfit').value.trim();
+  if (!clientName || !outfitDesc) return alert('Please enter Client Name and Outfit Description.');
+
+  const btn = document.getElementById('saveOrderBtn');
+  btn.disabled = true; btn.textContent = 'Saving to Google Sheet...';
+
+  const orderObj = {
+    id: document.getElementById('fId').value,
+    clientName,
+    clientPhone: document.getElementById('fPhone').value.trim(),
+    outfitDesc,
+    deliveryDate: document.getElementById('fDate').value,
+    workStatus: document.getElementById('fStatus').value,
+    measurements: JSON.stringify(tempMeas),
+    designImage1: currentImg1,
+    designImage2: currentImg2,
+    costFabric: Number(document.getElementById('fCostFab').value) || 0,
+    costEmbroidery: Number(document.getElementById('fCostEmb').value) || 0,
+    costStitching: Number(document.getElementById('fCostSti').value) || 0,
+    costOther: Number(document.getElementById('fCostOth').value) || 0,
+    chargeBreakup: '',
+    baseQuote: Number(document.getElementById('fBaseQuote').value) || 0,
+    gstRate: Number(document.getElementById('fGst').value) || 0,
+    clientQuote: Number(document.getElementById('fTotalQuote').value) || 0,
+    amountReceived: Number(document.getElementById('fReceived').value) || 0,
+    notes: document.getElementById('fNotes').value.trim(),
+    updatedBy: currentUser
+  };
+
+  const idx = orders.findIndex(x => String(x.id) === String(orderObj.id));
+  if (idx >= 0) orders[idx] = orderObj; else orders.unshift(orderObj);
+  localStorage.setItem('nu_orders', JSON.stringify(orders));
+  renderOrders();
+
+  try {
+    await postToCloud({ action: 'save', order: orderObj });
+    closeModal('orderModal');
+  } catch (err) {
+    alert('Saved locally, but Google Sheet sync reported: ' + err.message);
+    closeModal('orderModal');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Order to Cloud';
   }
 }
 
-function openOrderModal(id = null) {
-  const ord = id ? orders.find(o => String(o.id) === String(id)) : null;
-  document.getElementById("orderModalTitle").innerText = ord ? "Edit Order — " + ord.id : "New Client Order";
-  const nextNum = String(orders.length + 1).padStart(3, "0");
-  document.getElementById("ordId").value = ord ? ord.id : "NU/26-27/" + nextNum;
-  document.getElementById("ordRef").value = ord ? ord.id : "NU/26-27/" + nextNum;
-  document.getElementById("ordClient").value = ord ? ord.clientName : "";
-  document.getElementById("ordPhone").value = ord ? ord.clientPhone : "";
-  document.getElementById("ordOutfit").value = ord ? ord.outfitDesc : "";
-  document.getElementById("ordDate").value = ord && ord.deliveryDate ? String(ord.deliveryDate).slice(0,10) : "";
-  document.getElementById("ordStatus").value = ord ? (ord.workStatus || "Not Started") : "Not Started";
-  document.getElementById("costFabric").value = ord ? (ord.costFabric || 0) : 0;
-  document.getElementById("costEmbroidery").value = ord ? (ord.costEmbroidery || 0) : 0;
-  document.getElementById("costStitching").value = ord ? (ord.costStitching || 0) : 0;
-  document.getElementById("costOther").value = ord ? (ord.costOther || 0) : 0;
-
-  let brk = { stitch: 0, work: 0, mat: 0 };
-  try { if (ord && ord.chargeBreakup) brk = JSON.parse(ord.chargeBreakup); } catch(e){}
-  document.getElementById("billStitch").value = brk.stitch || 0;
-  document.getElementById("billWork").value = brk.work || 0;
-  document.getElementById("billMaterial").value = brk.mat || 0;
-
-  document.getElementById("ordGst").value = ord ? (ord.gstRate || 0) : 0;
-  document.getElementById("ordQuote").value = ord ? (ord.clientQuote || 0) : 0;
-  document.getElementById("ordPaid").value = ord ? (ord.amountReceived || 0) : 0;
-  document.getElementById("ordNotes").value = ord ? (ord.notes || "") : "";
-
-  currentImg1 = ord && ord.designImage1 && String(ord.designImage1).startsWith("data:image") ? ord.designImage1 : "";
-  currentImg2 = ord && ord.designImage2 && String(ord.designImage2).startsWith("data:image") ? ord.designImage2 : "";
-  const p1 = document.getElementById("prevImg1");
-  const p2 = document.getElementById("prevImg2");
-  if (currentImg1) { p1.src = currentImg1; p1.classList.remove("hidden"); } else { p1.classList.add("hidden"); }
-  if (currentImg2) { p2.src = currentImg2; p2.classList.remove("hidden"); } else { p2.classList.add("hidden"); }
-
-  currentMeasObj = { values: {}, notes: "" };
-  try { if (ord && ord.measurements) currentMeasObj = JSON.parse(ord.measurements); } catch(e){}
-
-  document.getElementById("orderModal").classList.add("open");
-}
-
-function saveOrder() {
-  const ref = document.getElementById("ordRef").value.trim() || ("NU/26-27/" + String(orders.length + 1).padStart(3, "0"));
-  const clientName = document.getElementById("ordClient").value.trim();
-  const outfitDesc = document.getElementById("ordOutfit").value.trim();
-  if (!clientName || !outfitDesc) return alert("Please enter Client Name and Outfit Description.");
-
-  const brk = {
-    stitch: Number(document.getElementById("billStitch").value) || 0,
-    work: Number(document.getElementById("billWork").value) || 0,
-    mat: Number(document.getElementById("billMaterial").value) || 0
-  };
-  const baseQuote = brk.stitch + brk.work + brk.mat;
-
-  const orderObj = {
-    id: ref,
-    clientName,
-    clientPhone: document.getElementById("ordPhone").value.trim(),
-    outfitDesc,
-    deliveryDate: document.getElementById("ordDate").value,
-    workStatus: document.getElementById("ordStatus").value,
-    measurements: JSON.stringify(currentMeasObj),
-    designImage1: currentImg1,
-    designImage2: currentImg2,
-    costFabric: Number(document.getElementById("costFabric").value) || 0,
-    costEmbroidery: Number(document.getElementById("costEmbroidery").value) || 0,
-    costStitching: Number(document.getElementById("costStitching").value) || 0,
-    costOther: Number(document.getElementById("costOther").value) || 0,
-    chargeBreakup: JSON.stringify(brk),
-    baseQuote: baseQuote || Number(document.getElementById("ordQuote").value) || 0,
-    gstRate: Number(document.getElementById("ordGst").value) || 0,
-    clientQuote: Number(document.getElementById("ordQuote").value) || 0,
-    amountReceived: Number(document.getElementById("ordPaid").value) || 0,
-    notes: document.getElementById("ordNotes").value.trim(),
-    updatedBy: currentRole
-  };
-
-  const idx = orders.findIndex(o => String(o.id) === String(ref));
-  if (idx >= 0) orders[idx] = orderObj; else orders.unshift(orderObj);
-  localStorage.setItem("nu_orders", JSON.stringify(orders));
-  closeModal("orderModal");
+async function deleteOrder(id) {
+  if (!confirm('Delete this order permanently?')) return;
+  orders = orders.filter(x => String(x.id) !== String(id));
+  localStorage.setItem('nu_orders', JSON.stringify(orders));
   renderOrders();
-  postCloud({ action: "save", order: orderObj });
+  try { await postToCloud({ action: 'delete', id }); } catch(e) {}
 }
 
-function deleteOrder(id) {
-  if (!confirm("Delete order " + id + "?")) return;
-  orders = orders.filter(o => String(o.id) !== String(id));
-  localStorage.setItem("nu_orders", JSON.stringify(orders));
-  renderOrders();
-  postCloud({ action: "delete", id });
-}
-
+// RENDER ORDERS & KPIs
 function renderOrders() {
-  const q = document.getElementById("searchInp").value.toLowerCase();
-  const st = document.getElementById("statusFilter").value;
-  const tbody = document.getElementById("ordersBody");
-  tbody.innerHTML = "";
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const stFilter = document.getElementById('statusFilter').value;
 
   let totBilled = 0, totRec = 0, totCost = 0;
-
   orders.forEach(o => {
     const cost = (Number(o.costFabric)||0) + (Number(o.costEmbroidery)||0) + (Number(o.costStitching)||0) + (Number(o.costOther)||0);
+    totBilled += Number(o.clientQuote) || 0;
+    totRec += Number(o.amountReceived) || 0;
+    totCost += cost;
+  });
+
+  const totDue = totBilled - totRec;
+  const totProfit = totBilled - totCost;
+  const marginPct = totBilled > 0 ? ((totProfit / totBilled) * 100).toFixed(1) : '0';
+
+  document.getElementById('kpiCount').textContent = orders.length;
+  document.getElementById('kpiBilled').textContent = fmtINR(totBilled);
+  document.getElementById('kpiReceived').textContent = fmtINR(totRec);
+  document.getElementById('kpiDue').textContent = fmtINR(totDue);
+  document.getElementById('kpiCost').textContent = fmtINR(totCost);
+  document.getElementById('kpiProfit').textContent = `${fmtINR(totProfit)} (${marginPct}%)`;
+
+  const filtered = orders.filter(o => {
+    const matchText = [o.id, o.clientName, o.clientPhone, o.outfitDesc].join(' ').toLowerCase().includes(q);
+    const matchSt = stFilter === 'ALL' || o.workStatus === stFilter;
+    return matchText && matchSt;
+  });
+
+  const grid = document.getElementById('ordersGrid');
+  grid.innerHTML = filtered.map(o => {
+    const cost = (Number(o.costFabric)||0) + (Number(o.costEmbroidery)||0) + (Number(o.costStitching)||0) + (Number(o.costOther)||0);
     const quote = Number(o.clientQuote) || 0;
-    const paid = Number(o.amountReceived) || 0;
-    const bal = Math.max(0, quote - paid);
-    totBilled += quote; totRec += paid; totCost += cost;
+    const rec = Number(o.amountReceived) || 0;
+    const due = quote - rec;
+    const prof = quote - cost;
+    const mPct = quote > 0 ? ((prof / quote) * 100).toFixed(0) : 0;
+    const stClass = (o.workStatus || '').split(' ')[0];
 
-    if (st !== "ALL" && o.workStatus !== st) return;
-    if (q && !(String(o.clientName)+String(o.id)+String(o.outfitDesc)).toLowerCase().includes(q)) return;
-
-    const profit = quote - cost;
-    const margin = quote > 0 ? Math.round((profit / quote) * 100) : 0;
-    const stClass = o.workStatus === "Delivered" ? "delivered" : (o.workStatus === "Not Started" ? "not-started" : "progress");
-    const dStr = o.deliveryDate ? String(o.deliveryDate).slice(0,10) : "No date";
-
-    const imgHtml = [o.designImage1, o.designImage2].filter(x => x && String(x).startsWith("data:image"))
-      .map(src => `<img src="${src}" class="thumb" onclick="window.open('${src}')">`).join(" ");
-
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><b>${o.id}</b><br><span style="font-size:11px;color:var(--muted);">Due: ${dStr}</span></td>
-      <td><b>${o.clientName}</b><br><span style="font-size:11px;color:var(--muted);">${o.clientPhone || ""}</span></td>
-      <td>${o.outfitDesc}<div style="margin-top:4px;display:flex;gap:4px;">${imgHtml}</div></td>
-      <td><span class="pill ${stClass}">${o.workStatus || "Not Started"}</span></td>
-      <td class="owner-only ${currentRole !== 'Kavana' ? 'hidden' : ''}">₹${cost.toLocaleString('en-IN')}</td>
-      <td><b>₹${quote.toLocaleString('en-IN')}</b><br><span style="font-size:11px;color:var(--olive);">Paid: ₹${paid.toLocaleString('en-IN')}</span></td>
-      <td style="font-weight:700;color:${bal > 0 ? 'var(--red)' : 'var(--olive)'};">₹${bal.toLocaleString('en-IN')}</td>
-      <td class="owner-only ${currentRole !== 'Kavana' ? 'hidden' : ''}" style="font-weight:600;color:${profit >= 0 ? 'var(--olive-dark)' : 'var(--red)'};">₹${profit.toLocaleString('en-IN')} (${margin}%)</td>
-      <td>
-        <div class="actions-cell">
-          <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Edit</button>
-          <button class="btn btn-sm" style="background:var(--sage);" onclick="openInvoice('${o.id}')">Invoice</button>
-          <button class="btn btn-sm btn-danger owner-only ${currentRole !== 'Kavana' ? 'hidden' : ''}" onclick="deleteOrder('${o.id}')">Del</button>
+    return `
+      <div class="order-card">
+        <div>
+          <div class="oc-head">
+            <div>
+              <div class="oc-id">${o.id} • ${o.deliveryDate ? String(o.deliveryDate).slice(0,10) : 'No Date'}</div>
+              <div class="oc-client">${o.clientName}</div>
+              <div class="oc-outfit">${o.outfitDesc}</div>
+            </div>
+            <span class="status-badge ${stClass}">${o.workStatus || 'Not Started'}</span>
+          </div>
+          ${(o.designImage1 || o.designImage2) ? `
+            <div class="thumbs-row" style="margin-top:8px;">
+              ${o.designImage1 ? `<img src="${o.designImage1}" class="thumb-mini" />` : ''}
+              ${o.designImage2 ? `<img src="${o.designImage2}" class="thumb-mini" />` : ''}
+            </div>` : ''}
         </div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
 
-  const netProfit = totBilled - totCost;
-  const netMargin = totBilled > 0 ? Math.round((netProfit / totBilled) * 100) : 0;
-  document.getElementById("kpiOrders").innerText = orders.length;
-  document.getElementById("kpiBilled").innerText = "₹" + totBilled.toLocaleString('en-IN');
-  document.getElementById("kpiReceived").innerText = "₹" + totRec.toLocaleString('en-IN');
-  document.getElementById("kpiDue").innerText = "₹" + Math.max(0, totBilled - totRec).toLocaleString('en-IN');
-  document.getElementById("kpiCost").innerText = "₹" + totCost.toLocaleString('en-IN');
-  document.getElementById("kpiProfit").innerText = `₹${netProfit.toLocaleString('en-IN')} (${netMargin}%)`;
+        <div class="fin-box">
+          <div class="fin-row"><span>Client Quote:</span><strong>${fmtINR(quote)}</strong></div>
+          <div class="fin-row"><span>Received:</span><span style="color:var(--green);font-weight:600;">${fmtINR(rec)}</span></div>
+          <div class="fin-row"><span>Outstanding Due:</span><strong style="color:${due>0?'var(--red)':'var(--green)'};">${fmtINR(due)}</strong></div>
+          ${currentUser === 'Kavana' ? `
+            <div class="fin-row" style="border-top:1px dashed var(--border); padding-top:4px; margin-top:4px;">
+              <span>Cost: ${fmtINR(cost)}</span>
+              <strong style="color:var(--sage-dark);">Profit: ${fmtINR(prof)} (${mPct}%)</strong>
+            </div>` : ''}
+        </div>
+
+        <div class="oc-actions">
+          <button class="btn-sm btn-outline" onclick="openOrderModal('${o.id}')">Edit</button>
+          <button class="btn-sm" onclick="openInvoice('${o.id}')">Invoice</button>
+          ${currentUser === 'Kavana' ? `<button class="btn-sm btn-outline" style="color:var(--red);" onclick="deleteOrder('${o.id}')">Delete</button>` : ''}
+        </div>
+      </div>`;
+  }).join('') || '<p style="color:var(--muted);">No matching orders found.</p>';
 }
 
-/* MEASUREMENT MODAL */
+// MEASUREMENTS MODAL
 function openMeasModal() {
-  renderMeasGrids();
-  document.getElementById("measNotesBox").innerHTML = currentMeasObj.notes || "";
-  document.getElementById("measModal").classList.add("open");
+  document.getElementById('measModal').classList.remove('hidden');
+  renderMeasFields();
 }
 
-function renderMeasGrids() {
-  const uGrid = document.getElementById("upperMeasGrid");
-  const lGrid = document.getElementById("lowerMeasGrid");
-  const cToggles = document.getElementById("customiseToggles");
-  uGrid.innerHTML = ""; lGrid.innerHTML = ""; cToggles.innerHTML = "";
+function renderMeasFields() {
+  const allFields = [...UPPER_FIELDS, ...LOWER_FIELDS];
+  document.getElementById('customSlipCheckboxes').innerHTML = allFields.map(f => `
+    <label style="display:flex; align-items:center; gap:6px;">
+      <input type="checkbox" style="width:auto;" ${!tempMeas.hidden.includes(f) ? 'checked' : ''} onchange="toggleFieldVis('${f}', this.checked)" />
+      ${f}
+    </label>
+  `).join('');
 
-  [...UPPER_FIELDS, ...LOWER_FIELDS].forEach(f => {
-    const isHidden = hiddenFields.includes(f);
-    const chip = document.createElement("button");
-    chip.className = "btn btn-sm";
-    chip.style.opacity = isHidden ? "0.45" : "1";
-    chip.innerText = (isHidden ? "+ " : "✓ ") + f;
-    chip.onclick = () => {
-      if (hiddenFields.includes(f)) hiddenFields = hiddenFields.filter(x => x !== f);
-      else hiddenFields.push(f);
-      localStorage.setItem("nu_hidden_meas", JSON.stringify(hiddenFields));
-      renderMeasGrids();
-    };
-    cToggles.appendChild(chip);
+  const buildCards = (list) => list.filter(f => !tempMeas.hidden.includes(f)).map(f => `
+    <div class="meas-item">
+      <label>${f}</label>
+      <div class="meas-in-wrap">
+        <input type="text" data-mfield="${f}" value="${tempMeas.values[f] || ''}" placeholder="0" oninput="tempMeas.values['${f}']=this.value" />
+        <span>in</span>
+      </div>
+    </div>
+  `).join('');
 
-    if (isHidden) return;
-    const item = document.createElement("div");
-    item.className = "meas-item";
-    const val = (currentMeasObj.values && currentMeasObj.values[f]) || "";
-    item.innerHTML = `<span>${f}</span><input type="text" class="meas-inp" placeholder="in" value="${val}" oninput="currentMeasObj.values['${f}']=this.value">`;
-    if (UPPER_FIELDS.includes(f)) uGrid.appendChild(item); else lGrid.appendChild(item);
-  });
+  document.getElementById('upperMeasGrid').innerHTML = buildCards(UPPER_FIELDS);
+  document.getElementById('lowerMeasGrid').innerHTML = buildCards(LOWER_FIELDS);
+  document.getElementById('measNotesEditor').innerHTML = tempMeas.notesHtml || '';
 }
 
-function toggleSlipCustomise() {
-  document.getElementById("customiseBanner").classList.toggle("hidden");
+function toggleCustomiseSlip() {
+  document.getElementById('customSlipPanel').classList.toggle('hidden');
 }
 
-function saveMeasToOrder() {
-  currentMeasObj.notes = document.getElementById("measNotesBox").innerHTML;
-  closeModal("measModal");
+function toggleFieldVis(field, show) {
+  if (show) tempMeas.hidden = tempMeas.hidden.filter(x => x !== field);
+  else if (!tempMeas.hidden.includes(field)) tempMeas.hidden.push(field);
+  renderMeasFields();
+}
+
+function fmtNote(cmd) {
+  document.execCommand(cmd, false, null);
+}
+
+function saveMeasurements() {
+  tempMeas.notesHtml = document.getElementById('measNotesEditor').innerHTML;
+  updateMeasCountBadge();
+  closeModal('measModal');
+}
+
+function updateMeasCountBadge() {
+  const cnt = Object.values(tempMeas.values || {}).filter(v => String(v).trim() !== '').length;
+  document.getElementById('measCountBadge').textContent = cnt;
 }
 
 function shareMeasWhatsApp() {
-  const client = document.getElementById("ordClient").value || "Client";
-  let lines = [`*NALMEYA UDUGE — Measurements (${client})*`];
-  [...UPPER_FIELDS, ...LOWER_FIELDS].forEach(f => {
-    if (currentMeasObj.values && currentMeasObj.values[f]) {
-      lines.push(`${f}: ${currentMeasObj.values[f]} in`);
-    }
+  const client = document.getElementById('fClient').value || 'Client';
+  const outfit = document.getElementById('fOutfit').value || 'Outfit';
+  let lines = [`*Nalmeya Uduge — Tailoring Measurements*`, `Client: ${client} | Outfit: ${outfit}`, ``];
+  Object.entries(tempMeas.values || {}).forEach(([k, v]) => {
+    if (String(v).trim()) lines.push(`• ${k}: ${v} in`);
   });
-  window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('
+')), '_blank');
 }
 
-/* COMPACT SINGLE-PAGE SAGE INVOICE (NO NOTES, 2 TERMS, SMALL PATTERN THUMBNAILS) */
+// INVOICE MODAL (No Notes, 2 Terms, Compact Pattern, Single A4 Page)
 function openInvoice(id) {
   const o = orders.find(x => String(x.id) === String(id));
   if (!o) return;
-  activeInvoiceOrder = o;
-
-  let brk = { stitch: 0, work: 0, mat: 0 };
-  try { if (o.chargeBreakup) brk = JSON.parse(o.chargeBreakup); } catch(e){}
-  const quote = Number(o.clientQuote) || 0;
+  const base = Number(o.baseQuote) || Number(o.clientQuote) || 0;
+  const gstRate = Number(o.gstRate) || 0;
+  const gstAmt = Math.round(base * gstRate / 100);
+  const total = Number(o.clientQuote) || (base + gstAmt);
   const paid = Number(o.amountReceived) || 0;
-  const bal = Math.max(0, quote - paid);
-  const dStr = o.deliveryDate ? String(o.deliveryDate).slice(0,10) : "TBD";
+  const bal = total - paid;
 
-  let chargeHtml = "";
-  if (brk.stitch > 0) chargeHtml += `<div class="inv-row"><span>Custom Tailoring &amp; Stitching</span><span>₹${brk.stitch.toLocaleString('en-IN')}</span></div>`;
-  if (brk.work > 0) chargeHtml += `<div class="inv-row"><span>Embroidery &amp; Handwork</span><span>₹${brk.work.toLocaleString('en-IN')}</span></div>`;
-  if (brk.mat > 0) chargeHtml += `<div class="inv-row"><span>Fabric, Lining &amp; Finishing</span><span>₹${brk.mat.toLocaleString('en-IN')}</span></div>`;
-  if (!chargeHtml) chargeHtml = `<div class="inv-row"><span>${o.outfitDesc}</span><span>₹${quote.toLocaleString('en-IN')}</span></div>`;
+  document.getElementById('invClientName').textContent = o.clientName;
+  document.getElementById('invMeta').textContent = `${o.id} • ${new Date().toLocaleDateString('en-IN')}`;
+  document.getElementById('invHeaderTotal').textContent = fmtINR(total);
+  document.getElementById('invOutfitName').textContent = o.outfitDesc;
+  document.getElementById('invOutfitPrice').textContent = fmtINR(base);
+  document.getElementById('invDeliveryText').textContent = `Delivery: ${o.deliveryDate ? String(o.deliveryDate).slice(0,10) : 'As Scheduled'} (${o.workStatus})`;
 
-  const img1 = o.designImage1 && String(o.designImage1).startsWith("data:image") ? `<img src="${o.designImage1}">` : "Design 1";
-  const img2 = o.designImage2 && String(o.designImage2).startsWith("data:image") ? `<img src="${o.designImage2}">` : "Design 2";
-
-  document.getElementById("invoiceContent").innerHTML = `
-    <div class="inv-brand">
-      <div>
-        <div style="font-weight:800;font-size:15.5px;">NALMEYA UDUGE</div>
-        <div style="font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35;">Bengaluru 560049, Karnataka, India<br>Ph: +91 91802 38179 &bull; No GSTIN</div>
-      </div>
-      <div style="text-align:right;">
-        <span style="background:var(--beige);border:1px solid var(--border);padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;">${o.id}</span>
-        <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">${new Date().toLocaleDateString('en-IN')}</div>
-      </div>
-    </div>
-
-    <div class="inv-cust">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="background:var(--sage);color:var(--olive);padding:5px 7px;border-radius:8px;font-size:12px;">&#128207;</span>
-        <span class="inv-pill">${o.clientName}</span>
-      </div>
-      <div style="font-size:16px;font-weight:700;">₹${quote.toLocaleString('en-IN')}</div>
-    </div>
-
-    <div class="inv-timeline">
-      <div class="inv-dot"></div>
-      <div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px;">
-        <span>${o.outfitDesc}</span>
-        <span>₹${quote.toLocaleString('en-IN')}</span>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
-        <span style="background:var(--beige);border:1px solid var(--border);padding:2px 8px;border-radius:999px;font-size:10.5px;">&#128666; Delivery: ${dStr} &bull; ${o.workStatus || 'Not Started'}</span>
-        <button class="btn btn-sm no-print" style="border:none;color:var(--olive);padding:2px 4px;" onclick="document.getElementById('invCollap').classList.toggle('hidden')">Toggle Details</button>
-      </div>
-
-      <div id="invCollap">
-        <div class="inv-card">
-          <div style="font-size:10.5px;font-weight:700;color:var(--olive);margin-bottom:6px;">₹ COST BREAKUP</div>
-          ${chargeHtml}
-          <hr class="inv-dotted">
-          <div class="inv-row" style="font-weight:700;margin-bottom:0;"><span>Outfit Total</span><span>₹${quote.toLocaleString('en-IN')}</span></div>
-        </div>
-
-        <div style="margin-top:6px;">
-          <div style="font-size:10.5px;font-weight:700;color:var(--olive);">&#128208; PATTERN</div>
-          <div class="inv-photos">
-            <div class="inv-photo-item"><div class="inv-photo-box">${img1}</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">Design</div></div>
-            <div class="inv-photo-item"><div class="inv-photo-box">${img2}</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">Design</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <hr class="inv-dotted">
-    <div class="inv-row"><span>Subtotal</span><span>₹${quote.toLocaleString('en-IN')}</span></div>
-    <div class="inv-row" style="font-weight:600;"><span>Total (1 Outfit)</span><span>₹${quote.toLocaleString('en-IN')}</span></div>
-    <div class="inv-row"><span>Paid Amount</span><span>₹${paid.toLocaleString('en-IN')}</span></div>
-    <div class="inv-row" style="font-weight:700;font-size:14px;color:var(--red);margin-top:4px;margin-bottom:0;"><span>Balance Amount</span><span>₹${bal.toLocaleString('en-IN')}</span></div>
-    <hr class="inv-dotted">
-
-    <div class="inv-upi">
-      <div>
-        <div style="font-size:10px;font-weight:700;color:var(--olive);">UPI PAYMENT DETAILS</div>
-        <div style="font-size:13px;font-weight:700;">9535216004@ybl</div>
-        <div style="font-size:10.5px;color:var(--muted);">Nalmeya Uduge &bull; GPay / PhonePe</div>
-      </div>
-      <button class="btn btn-sm no-print" style="border-color:var(--olive);color:var(--olive);" onclick="navigator.clipboard.writeText('9535216004@ybl');this.innerText='Copied!'">Copy</button>
-    </div>
-
-    <div style="border-top:1.5px dotted var(--dotted);padding-top:8px;">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;">TERMS &amp; CONDITIONS</div>
-      <ul style="padding-left:15px;font-size:10.5px;color:var(--muted);line-height:1.4;">
-        <li>50% advance is required to initiate fabric sourcing and tailoring work.</li>
-        <li>Final trial fitting is scheduled 2 days prior to the delivery date.</li>
-      </ul>
-    </div>
+  document.getElementById('invBreakupLines').innerHTML = `
+    <div class="b-line"><span>Custom Tailoring & Outfit Charges (${o.outfitDesc})</span><span>${fmtINR(base)}</span></div>
   `;
-  document.getElementById("invoiceModal").classList.add("open");
+  document.getElementById('invBreakupTotal').textContent = fmtINR(base);
+
+  const patSec = document.getElementById('invPatternSec');
+  const patRow = document.getElementById('invPatternImgs');
+  if (o.designImage1 || o.designImage2) {
+    patSec.classList.remove('hidden');
+    patRow.innerHTML = `
+      ${o.designImage1 ? `<div class="pat-box"><img src="${o.designImage1}" /><span>Design 1</span></div>` : ''}
+      ${o.designImage2 ? `<div class="pat-box"><img src="${o.designImage2}" /><span>Design 2</span></div>` : ''}
+    `;
+  } else {
+    patSec.classList.add('hidden');
+  }
+
+  document.getElementById('invSub').textContent = fmtINR(base);
+  document.getElementById('invGstAmt').textContent = `${fmtINR(gstAmt)} (${gstRate}%)`;
+  document.getElementById('invGrand').textContent = fmtINR(total);
+  document.getElementById('invPaid').textContent = fmtINR(paid);
+  document.getElementById('invBal').textContent = fmtINR(bal);
+
+  document.getElementById('invoiceModal').classList.remove('hidden');
 }
 
-function shareInvoiceWhatsApp() {
-  if (!activeInvoiceOrder) return;
-  const o = activeInvoiceOrder;
-  const bal = Math.max(0, (Number(o.clientQuote)||0) - (Number(o.amountReceived)||0));
-  const msg = `*NALMEYA UDUGE — Order Bill (${o.id})*\nClient: ${o.clientName}\nOutfit: ${o.outfitDesc}\nTotal: ₹${o.clientQuote}\nPaid: ₹${o.amountReceived}\n*Balance Due: ₹${bal}*\nUPI: 9535216004@ybl`;
-  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+function copyUPI() {
+  navigator.clipboard.writeText('9535216004@ybl');
+  alert('UPI ID 9535216004@ybl copied!');
 }
 
-/* CALENDAR */
-function switchView(v) {
-  document.getElementById("ordersView").classList.toggle("hidden", v !== "orders");
-  document.getElementById("filterBar").classList.toggle("hidden", v !== "orders");
-  document.getElementById("calendarView").classList.toggle("hidden", v !== "calendar");
-  document.getElementById("tabOrders").classList.toggle("active", v === "orders");
-  document.getElementById("tabCalendar").classList.toggle("active", v === "calendar");
-  if (v === "calendar") renderCalendar();
+// DELIVERY CALENDAR
+function switchTab(tab) {
+  document.getElementById('ordersView').classList.toggle('hidden', tab !== 'orders');
+  document.getElementById('calendarView').classList.toggle('hidden', tab !== 'calendar');
+  document.getElementById('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+  document.getElementById('tabCalBtn').classList.toggle('active', tab === 'calendar');
+  if (tab === 'calendar') renderCalendar();
 }
 
 function changeMonth(delta) {
@@ -842,66 +944,83 @@ function changeMonth(delta) {
 
 function renderCalendar() {
   const y = calDate.getFullYear(), m = calDate.getMonth();
-  document.getElementById("calMonthTitle").innerText = calDate.toLocaleString('default', { month: 'long', year: 'numeric' });
-  const grid = document.getElementById("calGrid");
-  grid.innerHTML = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div class="cal-day-name">${d}</div>`).join("");
+  document.getElementById('calMonthTitle').textContent = calDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const todayStr = new Date().toISOString().slice(0, 10);
 
+  const alerts = orders.filter(o => o.deliveryDate && o.workStatus !== 'Delivered' && String(o.deliveryDate).slice(0,10) <= todayStr);
+  document.getElementById('dueAlerts').innerHTML = alerts.length ? `
+    <div style="background:#fdecec; border:1px solid #e0a8a8; padding:10px 14px; border-radius:12px; font-size:13px; color:#8f2d2d;">
+      <strong>⏰ Delivery Reminder:</strong> ${alerts.length} active order(s) due today or overdue (${alerts.map(a => a.clientName).join(', ')}).
+    </div>` : '';
+
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let html = days.map(d => `<div class="cal-day-lbl">${d}</div>`).join('');
   const firstDay = new Date(y, m, 1).getDay();
-  const daysInMonth = new Date(y, m + 1, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0,10);
+  const totalDays = new Date(y, m + 1, 0).getDate();
 
-  for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div></div>`;
-  for (let d = 1; d <= daysInMonth; d++) {
+  for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+  for (let d = 1; d <= totalDays; d++) {
     const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const dayOrders = orders.filter(o => o.deliveryDate && String(o.deliveryDate).slice(0,10) === iso);
-    const tags = dayOrders.map(o => `<span class="cal-tag ${iso < todayStr && o.workStatus !== 'Delivered' ? 'overdue' : ''}" onclick="openOrderModal('${o.id}')">${o.clientName}: ${o.outfitDesc}</span>`).join("");
-    grid.innerHTML += `<div class="cal-cell ${iso === todayStr ? 'today' : ''}"><b>${d}</b>${tags}</div>`;
+    const dayOrders = orders.filter(o => String(o.deliveryDate || '').slice(0,10) === iso);
+    const isOver = dayOrders.some(o => iso < todayStr && o.workStatus !== 'Delivered');
+    const cls = dayOrders.length ? (isOver ? 'cal-cell overdue' : 'cal-cell has-due') : 'cal-cell';
+    html += `
+      <div class="${cls}">
+        <strong>${d}</strong>
+        ${dayOrders.map(o => `<span class="cal-pill" title="${o.clientName} - ${o.outfitDesc}">${o.clientName}</span>`).join('')}
+      </div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+// PASSWORDS & CSV EXPORT
+function openPassModal() {
+  document.getElementById('setKavanaPass').value = settings.kavanaPass;
+  document.getElementById('setAccPass').value = settings.accountantPass;
+  document.getElementById('passModal').classList.remove('hidden');
+}
+
+async function saveCloudPasswords() {
+  const kp = document.getElementById('setKavanaPass').value.trim();
+  const ap = document.getElementById('setAccPass').value.trim();
+  if (!kp || !ap) return alert('Both passwords are required.');
+  settings.kavanaPass = kp; settings.accountantPass = ap;
+  localStorage.setItem('nu_settings', JSON.stringify(settings));
+  try {
+    await postToCloud({ action: 'savePasswords', kavanaPass: kp, accountantPass: ap });
+    alert('Passwords updated across all devices!');
+    closeModal('passModal');
+  } catch (e) {
+    alert('Saved locally, cloud update failed: ' + e.message);
   }
 }
 
-/* CSV EXPORT */
 function exportCSV() {
-  const cols = ["Order ID","Client Name","Phone","Outfit","Delivery Date","Status","Fabric Cost","Embroidery Cost","Stitching Cost","Other Cost","Total Cost","Client Quote","Paid","Balance","Notes"];
-  const rows = [cols.join(",")];
+  const cols = ['Order ID','Client Name','Phone','Outfit','Delivery Date','Status','Fabric Cost','Embroidery Cost','Stitching Cost','Other Cost','Total Cost','Base Quote','GST %','Total Quote','Received','Balance Due','Net Profit','Updated By'];
+  const rows = [cols.join(',')];
   orders.forEach(o => {
     const cost = (Number(o.costFabric)||0) + (Number(o.costEmbroidery)||0) + (Number(o.costStitching)||0) + (Number(o.costOther)||0);
-    const bal = Math.max(0, (Number(o.clientQuote)||0) - (Number(o.amountReceived)||0));
-    const r = [o.id, o.clientName, o.clientPhone, o.outfitDesc, String(o.deliveryDate||"").slice(0,10), o.workStatus, o.costFabric, o.costEmbroidery, o.costStitching, o.costOther, cost, o.clientQuote, o.amountReceived, bal, o.notes]
-      .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
-    rows.push(r.join(","));
+    const quote = Number(o.clientQuote)||0;
+    const rec = Number(o.amountReceived)||0;
+    const vals = [
+      o.id, o.clientName, o.clientPhone, o.outfitDesc, String(o.deliveryDate||'').slice(0,10), o.workStatus,
+      o.costFabric||0, o.costEmbroidery||0, o.costStitching||0, o.costOther||0, cost,
+      o.baseQuote||0, o.gstRate||0, quote, rec, quote - rec, quote - cost, o.updatedBy||''
+    ].map(v => '"' + String(v).replace(/"/g, '""') + '"');
+    rows.push(vals.join(','));
   });
-  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
+  const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `Nalmeya_Uduge_Orders_${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = 'Nalmeya_Uduge_Orders_' + new Date().toISOString().slice(0,10) + '.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
 }
 
-/* PASSWORDS */
-function openPassModal() {
-  document.getElementById("newKavanaPass").value = settings.kavanaPass;
-  document.getElementById("newAccPass").value = settings.accountantPass;
-  document.getElementById("passModal").classList.add("open");
-}
-
-function saveCloudPasswords() {
-  const kp = document.getElementById("newKavanaPass").value.trim();
-  const ap = document.getElementById("newAccPass").value.trim();
-  if (!kp || !ap) return alert("Both passwords are required.");
-  settings = { kavanaPass: kp, accountantPass: ap };
-  localStorage.setItem("nu_settings", JSON.stringify(settings));
-  closeModal("passModal");
-  postCloud({ action: "savePasswords", kavanaPass: kp, accountantPass: ap });
-  alert("Passwords updated across all devices!");
-}
-
 function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
+  document.getElementById(id).classList.add('hidden');
 }
-
-if (currentRole) initApp();
 </script>
 </body>
 </html>
